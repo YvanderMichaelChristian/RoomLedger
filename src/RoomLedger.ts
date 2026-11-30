@@ -10,16 +10,22 @@ const membershipDiscountsGold: number = 100000; // Declare Fixed discount for Go
 const membershipDiscountsPlatinum: number = 150000; // Declare Fixed discount for Platinum members (Rp150,000)
 const sevenNightsDiscount: number = 0.05; // Declare Long-stay discount rate: 5% (applies to stays of 7+ nights)
 
+interface Booking { // Describes what ONE booking record contains
+    id: number; // Unique booking number
+    guestName: string; // Name of the guest
+    roomType: string; // standard / deluxe / suite
+    nights: number; // Number of nights
+    spaSelected: boolean; // true if spa was chosen
+    membershipTier: string; // silver / gold / platinum
+    totalPrice: number; // Final price calculated by the switch
+}
+
+const bookings: Booking[] = []; // The array that stores every booking
+let nextId: number = 1; // Counter for unique IDs
+
 const asciiArt: string[] = [
   "....................................................................................................",
   ".........                                                                                  .........",
-  ".....                                                                                          .....",
-  "....                                                                                            ....",
-  "...                                                                                              ...",
-  "...                                                                                              ...",
-  "...                                                                                              ...",
-  "...                                                                                              ...",
-  "...                                                                                              ...",
   "...                                           +*++:       .. .....                               ...",
   "...                                      -+++**=:=+=---.                                         ...",
   "...                              -*****+-=++++====-----.-======.  :::....                        ...",
@@ -46,7 +52,6 @@ const asciiArt: string[] = [
   "                :@@%@@*=@+  @%#@  =@+*@ :%# -@-:*.  .**==*++*  -*-++  =*:+*==*+:*:                  ",
   "                :@# =@+.#@#%@=-@%#@%.*% :%* -@-:*+++--*==+::*+=**::**+**:-*==+.:*.                  ",
   "                                                                  -=-=*+                            ",
-  "                                                                                                    ",
   "                      ==.:.- .. =:.:   --:.::. :. -.-=.:.:  :-..= := .. =: =--                      "
 ];
 
@@ -62,20 +67,22 @@ function showMenu(): void { // Takes NO parameters and returns nothing (void)
     console.log("2. View All Bills"); // Read
     console.log("3. Update Booking"); // Update
     console.log("4. Cancel Booking"); // Delete
-    console.log("5. Exit"); // Exit
+    console.log("5. Find Booking"); // Find
+    console.log("6. Exit"); // Exit
     console.log("========================================"); // Menu footer
 }
 
 function askMenuChoice(): string {
-    return readline.question("Choose an option (1-5): ").trim();
+    return readline.question("Choose an option (1-6): ").trim();
 }
 
 function calculateAveragePerNight(totalPrice: number, nights: number): number {
     return Math.round(totalPrice / nights);
 }
 
-function printReceipt(roomType: string, nights: number, spaSelected: boolean, tier: string, totalPrice: number): void {
+function printReceipt(guestName: string, roomType: string, nights: number, spaSelected: boolean, tier: string, totalPrice: number): void {
     console.log("==RECEIPT==");
+    console.log("Guest Name: " + guestName);
     console.log("Room Type: " + roomType);
     console.log("Number of Nights: " + nights);
     console.log("Spa Service: " + (spaSelected ? "Yes" : "No"));
@@ -85,26 +92,46 @@ function printReceipt(roomType: string, nights: number, spaSelected: boolean, ti
 }
 
 function addBooking(): void { 
-    console.log("==PRICES=="); // Prints the price list header
+    let roomType: string, // Declares a variable to store the room type input as string (text)
+    numberOfNights: number, // Declares a variable to store the number of nightsas number (number)
+    spaSelected: boolean, // Declares a variable to store whether spa is chosen as boolean (true/false)
+    membershipTier: string, // Declares a variable to store the membership tier the user types as string (text)
+    guestName: string; // Declares a variable to store the guest name as string (text)
+
+    guestName = readline.question("Enter Guest Name: ").trim();
+        if (guestName === "") {
+            console.log("Guest name must not be empty.");
+            readline.question("Press Enter to continue...");
+            return;
+        }
+    
+        console.log("==PRICES=="); // Prints the price list header
     console.log("1. Standard Room - Rp" + standardRoomPrice); // Prints the Standard room price
     console.log("2. Deluxe Room - Rp" + deluxeRoomPrice); // Prints the Deluxe room price
     console.log("3. Suite Room - Rp" + suiteRoomPrice); // Prints the Suite room price
     console.log("4. Spa - Rp" + spaPrice); // Prints the spa price
 
-    let roomType: string, // Declares a variable to store the room type input as string (text)
-    numberOfNights: number, // Declares a variable to store the number of nightsas number (number)
-    spaSelected: boolean, // Declares a variable to store whether spa is chosen as boolean (true/false)
-    membershipTier: string; // Declares a variable to store the membership tier the user types as string (text)
-
     roomType = readline.question("Enter room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Asks for the room type, removes extra spaces, and converts to lowercase to match the switch cases
+        if (roomType !== 'standard' && roomType !== 'deluxe' && roomType !== 'suite') { // Checks if the input is not one of the valid room types
+        console.log("Please Enter A Valid Room Type");
+        readline.question("Press Enter to continue...");
+        return; // Leaves addBooking() and goes back to the menu
+        }
 
     numberOfNights = Number(readline.question("Enter number of nights: ").trim()); // Asks for the nights and converts the text to a number (NaN if not numeric)
         if (!Number.isInteger(numberOfNights) || numberOfNights < 1) {
         console.log("Please Enter A Valid Number");
+        readline.question("Press Enter to continue...");
         return; // Leaves addBooking() and goes back to the menu
         } // Ends the validation if-block
 
-    spaSelected = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase() === 'yes'; // Sets true only if the answer is "yes"; any other answer = false
+    const spaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Gets the user's answer and converts it to lowercase
+        if (spaAnswer !== 'yes' && spaAnswer !== 'no') { // Checks if the input is not "yes" or "no"
+        console.log("Please Enter A Valid Answer");
+        readline.question("Press Enter to continue...");
+        return; // Leaves addBooking() and goes back to the menu
+        } // Ends the validation if-block
+    spaSelected = (spaAnswer === 'yes'); // Converts the answer to a boolean: true if "yes", false if "no"
 
     console.log("Membership Tiers:"); // Prints the membership tiers header
     console.log("1. Silver"); // Prints the Silver tier option
@@ -112,7 +139,12 @@ function addBooking(): void {
     console.log("3. Platinum"); // Prints the Platinum tier option
 
     membershipTier = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Asks for the tier and converts to lowercase for matching the switch cases
-    let totalPrice: number; // Declares the variable that will hold the final price to pay
+        if (membershipTier !== 'silver' && membershipTier !== 'gold' && membershipTier !== 'platinum') { // Checks if the input is not one of the valid tiers
+        console.log("Please Enter A Valid Membership Tier");
+        readline.question("Press Enter to continue...");
+        return; // Leaves addBooking() and goes back to the menu
+        } // Ends the validation if-block
+    let totalPrice: number = 0; // Declares the variable that will hold the final price to pay
     let roomPrice: number; // Declares the variable that will hold the room subtotal (price per night x nights)
                     switch (roomType) { // Chooses a branch based on the room type entered
                         case 'standard': // Runs if the room type is "standard"
@@ -122,18 +154,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more (long-stay discount applies)
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount - 5% of room (no spa fee)
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = room - Silver discount + spa (no long-stay discount)
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsSilver; // Subtracts the Silver discount from roomPrice (modifying it) and assigns that result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             } // Ends the block of case 'silver'
@@ -142,18 +178,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = room - Gold discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsGold; // Subtracts the Gold discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             } // Ends the block of case 'gold'
@@ -162,18 +202,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = room - Platinum discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsPlatinum; // Subtracts the Platinum discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             } // Ends the block of case 'platinum'
@@ -190,18 +234,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = room - Silver discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsSilver; // Subtracts the Silver discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             } // Ends the block of case 'silver'
@@ -210,18 +258,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = room - Gold discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsGold; // Subtracts the Gold discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             } // Ends the block of case 'gold'
@@ -230,18 +282,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = room - Platinum discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsPlatinum; // Subtracts the Platinum discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             }break; // Ends the block of case 'platinum' and exits the membership switch
@@ -257,18 +313,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = room - Silver discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsSilver; // Subtracts the Silver discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             } // Ends the block of case 'silver'
@@ -277,18 +337,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = room - Gold discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsGold; // Subtracts the Gold discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             } // Ends the block of case 'gold'
@@ -297,18 +361,22 @@ function addBooking(): void {
                                 if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount + spa - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if 7+ nights and no spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount - 5% of room
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for 7+ nights
                                 } else { // Runs if the stay is fewer than 7 nights
                                     if (spaSelected) { // Checks if the guest chose spa
                                         totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = room - Platinum discount + spa
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } else { // Runs if under 7 nights and no spa
                                         totalPrice = roomPrice -= membershipDiscountsPlatinum; // Subtracts the Platinum discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
+                                        readline.question("Press Enter to continue...");
                                     } // Ends the spa if/else for under 7 nights
                                 } // Ends the 7-nights if/else
                             }break; // Ends the block of case 'platinum' and exits the membership switch
@@ -321,10 +389,24 @@ function addBooking(): void {
                             console.log("Invalid room type."); // Tells the user the room type is invalid
                             break; // Exits the room type switch
                     } // Ends the room type switch 
+                    const newBooking: Booking = { // Builds one booking record from the validated inputs
+                        id: nextId++, // Uses the current ID, then increases the counter
+                        guestName: guestName,
+                        roomType: roomType,
+                        nights: numberOfNights,
+                        spaSelected: spaSelected,
+                        membershipTier: membershipTier,
+                        totalPrice: totalPrice
+                    };
+                    bookings.push(newBooking); // push: adds the record to the end of the array
+                    console.log(bookings);
+                    console.log("Booking added successfully, Booking ID: " + newBooking.id);
+                    readline.question("Press Enter to continue...");
                 }
 function viewBookings(): void { console.log("View Bills: not built yet."); }
 function updateBooking(): void { console.log("Update Booking: not built yet."); }
 function cancelBooking(): void { console.log("Cancel Booking: not built yet."); }
+function findBooking(): void { console.log("Find Booking: not built yet."); }
 
 let run: boolean = true;
 
@@ -337,11 +419,14 @@ while (run) {
         case '2': viewBookings(); break;
         case '3': updateBooking(); break;
         case '4': cancelBooking(); break;
-        case '5':
+        case '5': findBooking(); break;
+        case '6':
             console.log("Goodbye!");
             run = false;
             break;
         default:
-            console.log("Invalid option. Please enter 1-5.");
+            console.log("Invalid option. Please enter 1-6.");
+            readline.question("Press Enter to continue...");
+            break;
     }
 }
