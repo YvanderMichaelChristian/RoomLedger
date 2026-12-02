@@ -7,9 +7,9 @@
 
 ## 🧑‍💻 Members
 
-1. Yvander Michael Christian - 263140700111041 - T1A (-)
-2.  - NIM - T1A (-)
-3.  - NIM - T1A (-)
+1. Yvander Michael Christian - 263140700111041 - T1A - Repository setup, Main menu (Looping), Create Feature & Function
+2. Salwa Zahratussyita - 263140700111014 - T1A - Update Feature, Delete Feature
+3. Mohammad Prabu Pandu Dewanata - 26314070011043 - T1A - Read feature, Search feature
 
 ## 🔧 How To Use
 1. Clone Repository
@@ -30,7 +30,7 @@ npx tsc
 ```
 5. Run Program
 ```bash
-node dist/Hotel.js
+node dist/RoomLedger.js
 ```
 
 ## Team Contributions
@@ -51,32 +51,25 @@ node dist/Hotel.js
       <td>Yvander Michael Christian</td>
       <td>263140700111041</td>
       <td>christianmichael017@gmail.com</td>
-      <td>Make Repository, Update Readme, Upload Initial Essential Project Files</td>
-      <td>-</td>
+      <td>Make Repository, Readme, Upload Initial Essential Project Files, Main Menu (Looping), Create Feature & Functions
+</td>
+      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/1</td>
     </tr>
     <tr>
       <td>2</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>Salwa Zahratussyita</td>
+      <td>263140700111014</td>
+      <td>sheeezys@gmail.com</td>
+      <td>Update Feature, Delete Feature</td>
+      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/7</td>
     </tr>
     <tr>
       <td>3</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-    </tr>
-    <tr>
-      <td>4</td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
-      <td></td>
+      <td>Mohammad Prabu Pandu Dewanata</td>
+      <td>263140700111043</td>
+      <td>mhmdprabudewa@student.ub.ac.id</td>
+      <td>Read Feature, Search Feature</td>
+      <td>-</td>
     </tr>
   </tbody>
 </table>
