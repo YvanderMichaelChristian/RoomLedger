@@ -403,7 +403,51 @@ function addBooking(): void {
                     console.log("Booking added successfully, Booking ID: " + newBooking.id);
                     readline.question("Press Enter to continue...");
                 }
-function viewBookings(): void { console.log("View Bills: not built yet."); }
+function viewBookings(): void { 
+    if (bookings.length === 0) {
+        console.log("\nNo bookings available.");
+        readline.question("Press Enter to continue...");
+        return;
+    }
+
+    console.log("\n========== ALL HOTEL BILLS ==========");
+
+    let totalRevenue: number = 0;
+
+    console.log("ID".padEnd(6) + "Guest".padEnd(20) + "Room".padEnd(11) + "Nights".padEnd(8) + "Spa".padEnd(6) + "Tier".padEnd(11) + "Total");
+    console.log("-".repeat(75));
+
+    for (let i = 0; i < bookings.length; i++) {
+        const b: Booking = bookings[i]!;
+        console.log(
+            String(b.id).padEnd(6) +
+            b.guestName.slice(0, 18).padEnd(20) +
+            b.roomType.padEnd(11) +
+            String(b.nights).padEnd(8) +
+            (b.spaSelected ? "Yes" : "No").padEnd(6) +
+            b.membershipTier.padEnd(11) +
+            "Rp" + b.totalPrice.toLocaleString("id-ID")
+        );
+        totalRevenue += b.totalPrice;
+    }
+
+    console.log("-".repeat(75));
+    console.log("Total Bookings: " + bookings.length);
+    console.log("Total Revenue: Rp" + totalRevenue.toLocaleString("id-ID"));
+    console.log("=====================================");
+
+    const input: string = readline.question("\nEnter a booking ID to see its details (or press Enter to go back): ").trim();
+    if (input !== "") {
+        const booking = bookings.find((b) => b.id === Number(input));
+        if (booking === undefined) {
+            console.log("Booking with ID " + input + " was not found.");
+        } else {
+            printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice);
+        }
+    }
+
+    readline.question("Press Enter to continue...");
+}
 function updateBooking(): void { console.log("Update Booking: not built yet."); }
 function cancelBooking(): void { console.log("Cancel Booking: not built yet."); }
 function findBooking(): void { console.log("Find Booking: not built yet."); }
