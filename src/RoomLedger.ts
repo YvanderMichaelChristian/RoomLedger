@@ -1,29 +1,29 @@
-import * as readline from 'readline-sync'; // Imports Node.js's readline module so the program can read keyboard input
+import * as readline from 'readline-sync'; // Import modul readline-sync
 
 
-const standardRoomPrice: number = 300000; // Declare Price per night of a Standard room (Rp300,000)
-const deluxeRoomPrice: number = 500000; // Declare Price per night of a Deluxe room (Rp500,000)
-const suiteRoomPrice: number = 800000; // Declare Price per night of a Suite room (Rp800,000)
-const spaPrice: number = 150000; // Declare Fixed price of the spa service (Rp150,000)
-const membershipDiscountsSilver: number = 50000; // Declare Fixed discount for Silver members (Rp50,000)
-const membershipDiscountsGold: number = 100000; // Declare Fixed discount for Gold members (Rp100,000)
-const membershipDiscountsPlatinum: number = 150000; // Declare Fixed discount for Platinum members (Rp150,000)
-const sevenNightsDiscount: number = 0.05; // Declare Long-stay discount rate: 5% (applies to stays of 7+ nights)
+const standardRoomPrice: number = 300000; // Deklarasi harga per malam kamar Standard (Rp300.000)
+const deluxeRoomPrice: number = 500000; // Deklarasi harga per malam kamar Deluxe (Rp500.000)
+const suiteRoomPrice: number = 800000; // Deklarasi harga per malam kamar Suite (Rp800.000)
+const spaPrice: number = 150000; // Deklarasi harga tetap layanan spa (Rp150.000)
+const membershipDiscountsSilver: number = 50000; // Deklarasi potongan harga tetap untuk member Silver (Rp50.000)
+const membershipDiscountsGold: number = 100000; // Deklarasi potongan harga tetap untuk member Gold (Rp100.000)
+const membershipDiscountsPlatinum: number = 150000; // Deklarasi potongan harga tetap untuk member Platinum (Rp150.000)
+const sevenNightsDiscount: number = 0.05; // Deklarasi diskon menginap lama sebesar 5% (berlaku untuk menginap 7 malam atau lebih)
 
-interface Booking { // Describes what ONE booking record contains
-    id: number; // Unique booking number
-    guestName: string; // Name of the guest
-    roomType: string; // standard / deluxe / suite
-    nights: number; // Number of nights
-    spaSelected: boolean; // true if spa was chosen
-    membershipTier: string; // silver / gold / platinum
-    totalPrice: number; // Final price calculated by the switch
-}
+interface Booking { // definisikan struktur data untuk satu data Booking
+    id: number; // Nomor yang unik
+    guestName: string; // Nama tamu
+    roomType: string; // Tipe kamar: standard / deluxe / suite
+    nights: number; // Jumlah hari menginap
+    spaSelected: boolean; // benar jika spa dipilih
+    membershipTier: string; // Membership: silver / gold / platinum
+    totalPrice: number; // Harga akhir hasil perhitungan
+} // Menutup definisi interface Booking
 
-const bookings: Booking[] = []; // The array that stores every booking
-let nextId: number = 1; // Counter for unique IDs
+const bookings: Booking[] = []; // Array yang menyimpan semua data booking
+let nextId: number = 1; // VAriabel penghitung ID
 
-const asciiArt: string[] = [
+const asciiArt: string[] = [ // Deklarasi array string bernama asciiArt yang berisi baris-baris gambar
   "....................................................................................................",
   ".........                                                                                  .........",
   "...                                           +*++:       .. .....                               ...",
@@ -53,529 +53,578 @@ const asciiArt: string[] = [
   "                :@# =@+.#@#%@=-@%#@%.*% :%* -@-:*+++--*==+::*+=**::**+**:-*==+.:*.                  ",
   "                                                                  -=-=*+                            ",
   "                      ==.:.- .. =:.:   --:.::. :. -.-=.:.:  :-..= := .. =: =--                      "
-];
+]; // Menutup array asciiArt
 
-function displayMainMenu(art: string[]): void {
-  console.log(art.join("\n"));
-}
+function displayMainMenu(art: string[]): void { // Deklarasi fungsi yang menerima array string dan tidak mengembalikan nilai
+  console.log(art.join("\n")); // Menggabungkan semua baris gambar dengan pemisah newline lalu print
+} // Menutup fungsi displayMainMenu
 
-displayMainMenu(asciiArt);
+displayMainMenu(asciiArt); // Memanggil fungsi untuk menampilkan gambar ASCII art di awal program
 
-function showMenu(): void { // Takes NO parameters and returns nothing (void)
-    console.log("\n========== HOTEL BOOKING MENU =========="); // Menu header
-    console.log("1. Add Booking"); // Create
-    console.log("2. View All Bills"); // Read
-    console.log("3. Update Booking"); // Update
-    console.log("4. Cancel Booking"); // Delete
-    console.log("5. Find Booking"); // Find
-    console.log("6. Exit"); // Exit
-    console.log("========================================"); // Menu footer
-}
+function showMenu(): void { // Fungsi TANPA parameter dan tidak mengembalikan nilai (void)
+    console.log("\n========== HOTEL BOOKING MENU =========="); // Print judul menu
+    console.log("1. Add Booking"); // Opsi 1: menambah Booking (Create)
+    console.log("2. View All Bills"); // Opsi 2: melihat semua tagihan (Read)
+    console.log("3. Update Booking"); // Opsi 3: mengubah Booking (Update)
+    console.log("4. Cancel Booking"); // Opsi 4: membatalkan Booking (Delete)
+    console.log("5. Find Booking"); // Opsi 5: mencari Booking (Find)
+    console.log("6. Exit"); // Opsi 6: keluar dari program
+    console.log("========================================"); // Print garis penutup menu
+} // Menutup fungsi showMenu
 
-function askMenuChoice(): string {
-    return readline.question("Choose an option (1-6): ").trim();
-}
+function askMenuChoice(): string { // Fungsi yang mengembalikan pilihan menu User dalam bentuk string
+    return readline.question("Choose an option (1-6): ").trim(); // Tanya input pilihan, hapus spasi di awal dan akhir, lalu mengembalikannya
+} // Menutup fungsi askMenuChoice
 
-function calculateAveragePerNight(totalPrice: number, nights: number): number {
-    return Math.round(totalPrice / nights);
-}
+function calculateTotalPrice(roomType: string, nights: number, spaSelected: boolean, tier: string): number { // Fungsi menghitung harga total dari tipe kamar, jumlah hari, pilihan spa, dan tingkat member
+    let pricePerNight: number = 0; // Variabel untuk menyimpan harga kamar per hari, awalnya 0
+    if (roomType === 'standard') pricePerNight = standardRoomPrice; // Jika tipe standard, pakai harga kamar Standard
+    else if (roomType === 'deluxe') pricePerNight = deluxeRoomPrice; // Jika tipe deluxe, pakai harga kamar Deluxe
+    else if (roomType === 'suite') pricePerNight = suiteRoomPrice; // Jika tipe suite, pakai harga kamar Suite
 
-function printReceipt(guestName: string, roomType: string, nights: number, spaSelected: boolean, tier: string, totalPrice: number): void {
-    console.log("==RECEIPT==");
-    console.log("Guest Name: " + guestName);
-    console.log("Room Type: " + roomType);
-    console.log("Number of Nights: " + nights);
-    console.log("Spa Service: " + (spaSelected ? "Yes" : "No"));
-    console.log("Membership Tier: " + tier);
-    console.log("Average Price per Night: Rp" + calculateAveragePerNight(totalPrice, nights));
-    console.log("Total Price: Rp" + totalPrice);
-}
+    let membershipDiscount: number = 0; // Variabel untuk menyimpan potongan harga member, awalnya 0
+    if (tier === 'silver') membershipDiscount = membershipDiscountsSilver; // Jika member silver, pakai diskon Silver
+    else if (tier === 'gold') membershipDiscount = membershipDiscountsGold; // Jika member gold, pakai diskon Gold
+    else if (tier === 'platinum') membershipDiscount = membershipDiscountsPlatinum; // Jika member platinum, pakai diskon Platinum
 
-function addBooking(): void { 
-    let roomType: string, // Declares a variable to store the room type input as string (text)
-    numberOfNights: number, // Declares a variable to store the number of nightsas number (number)
-    spaSelected: boolean, // Declares a variable to store whether spa is chosen as boolean (true/false)
-    membershipTier: string, // Declares a variable to store the membership tier the user types as string (text)
-    guestName: string; // Declares a variable to store the guest name as string (text)
+    const roomSubtotal: number = pricePerNight * nights; // Subtotal kamar = harga per hari x jumlah hari
+    const longStayDiscount: number = nights >= 7 ? roomSubtotal * sevenNightsDiscount : 0; // Jika menginap 7 hari atau lebih, diskon 5% dari subtotal kamar; jika tidak, 0
+    const spaFee: number = spaSelected ? spaPrice : 0; // Biaya spa: sebesar harga spa jika dipilih, jika tidak 0
+    return roomSubtotal - membershipDiscount - longStayDiscount + spaFee; // Mengembalikan total = subtotal - diskon member - diskon menginap lama + biaya spa
+} // Menutup fungsi calculateTotalPrice
 
-    guestName = readline.question("Enter Guest Name: ").trim();
-        if (guestName === "") {
-            console.log("Guest name must not be empty.");
-            readline.question("Press Enter to continue...");
-            return;
-        }
-    
-        console.log("==PRICES=="); // Prints the price list header
-    console.log("1. Standard Room - Rp" + standardRoomPrice); // Prints the Standard room price
-    console.log("2. Deluxe Room - Rp" + deluxeRoomPrice); // Prints the Deluxe room price
-    console.log("3. Suite Room - Rp" + suiteRoomPrice); // Prints the Suite room price
-    console.log("4. Spa - Rp" + spaPrice); // Prints the spa price
+function calculateAveragePerNight(totalPrice: number, nights: number): number { // Fungsi menghitung rata-rata harga per hari
+    return Math.round(totalPrice / nights); // Membagi total harga dengan jumlah hari lalu membulatkan ke bilangan bulat terdekat
+} // Menutup fungsi calculateAveragePerNight
 
-    roomType = readline.question("Enter room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Asks for the room type, removes extra spaces, and converts to lowercase to match the switch cases
-        if (roomType !== 'standard' && roomType !== 'deluxe' && roomType !== 'suite') { // Checks if the input is not one of the valid room types
-        console.log("Please Enter A Valid Room Type");
-        readline.question("Press Enter to continue...");
-        return; // Leaves addBooking() and goes back to the menu
-        }
+function printReceipt(guestName: string, roomType: string, nights: number, spaSelected: boolean, tier: string, totalPrice: number): void { // Fungsi mencetak struk berdasarkan data Booking
+    console.log("==RECEIPT=="); // Print judul struk
+    console.log("Guest Name: " + guestName); // Print nama tamu
+    console.log("Room Type: " + roomType); // Print tipe kamar
+    console.log("Number of Nights: " + nights); // Print jumlah malam
+    console.log("Spa Service: " + (spaSelected ? "Yes" : "No")); // Print "Yes" jika spa dipilih, "No" jika tidak
+    console.log("Membership Tier: " + tier); // Print tingkat member
+    console.log("Average Price per Night: Rp" + calculateAveragePerNight(totalPrice, nights)); // Print rata-rata harga per malam hasil fungsi calculateAveragePerNight
+    console.log("Total Price: Rp" + totalPrice); // Print total harga
+} // Menutup fungsi printReceipt
 
-    numberOfNights = Number(readline.question("Enter number of nights: ").trim()); // Asks for the nights and converts the text to a number (NaN if not numeric)
-        if (!Number.isInteger(numberOfNights) || numberOfNights < 1) {
-        console.log("Please Enter A Valid Number");
-        readline.question("Press Enter to continue...");
-        return; // Leaves addBooking() and goes back to the menu
-        } // Ends the validation if-block
+function addBooking(): void { // Fungsi untuk menambah Booking baru
+    let roomType: string, // Deklarasi variabel untuk menyimpan tipe kamar sebagai string (teks)
+    numberOfNights: number, // Deklarasi variabel untuk menyimpan jumlah malam sebagai number (angka)
+    spaSelected: boolean, // Deklarasi variabel untuk menyimpan pilihan spa sebagai boolean (true/false)
+    membershipTier: string, // Deklarasi variabel untuk menyimpan tingkat member yang diketik User sebagai string (teks)
+    guestName: string; // Deklarasi variabel untuk menyimpan nama tamu sebagai string (teks)
 
-    const spaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Gets the user's answer and converts it to lowercase
-        if (spaAnswer !== 'yes' && spaAnswer !== 'no') { // Checks if the input is not "yes" or "no"
-        console.log("Please Enter A Valid Answer");
-        readline.question("Press Enter to continue...");
-        return; // Leaves addBooking() and goes back to the menu
-        } // Ends the validation if-block
-    spaSelected = (spaAnswer === 'yes'); // Converts the answer to a boolean: true if "yes", false if "no"
+    guestName = readline.question("Enter Guest Name: ").trim(); // Tanya nama tamu dan membuang spasi di awal/akhir
+        if (guestName === "") { // Memeriksa apakah nama tamu kosong
+            console.log("Guest name must not be empty."); // Beri tahu bahwa nama tidak boleh kosong
+            readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+            return; // Keluar dari addBooking() dan kembali ke menu utama
+        } // Menutup blok validasi nama tamu
 
-    console.log("Membership Tiers:"); // Prints the membership tiers header
-    console.log("1. Silver"); // Prints the Silver tier option
-    console.log("2. Gold"); // Prints the Gold tier option
-    console.log("3. Platinum"); // Prints the Platinum tier option
+        console.log("==PRICES=="); // Print judul daftar harga
+    console.log("1. Standard Room - Rp" + standardRoomPrice); // Print harga kamar Standard
+    console.log("2. Deluxe Room - Rp" + deluxeRoomPrice); // Print harga kamar Deluxe
+    console.log("3. Suite Room - Rp" + suiteRoomPrice); // Print harga kamar Suite
+    console.log("4. Spa - Rp" + spaPrice); // Print harga spa
 
-    membershipTier = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Asks for the tier and converts to lowercase for matching the switch cases
-        if (membershipTier !== 'silver' && membershipTier !== 'gold' && membershipTier !== 'platinum') { // Checks if the input is not one of the valid tiers
-        console.log("Please Enter A Valid Membership Tier");
-        readline.question("Press Enter to continue...");
-        return; // Leaves addBooking() and goes back to the menu
-        } // Ends the validation if-block
-    let totalPrice: number = 0; // Declares the variable that will hold the final price to pay
-    let roomPrice: number; // Declares the variable that will hold the room subtotal (price per night x nights)
-                    switch (roomType) { // Chooses a branch based on the room type entered
-                        case 'standard': // Runs if the room type is "standard"
-                            roomPrice = standardRoomPrice * numberOfNights; // Room subtotal = Standard price x number of nights
-                            switch (membershipTier) { // Chooses a branch based on the membership tier
-                            case 'silver': { // Runs if the tier is "silver"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more (long-stay discount applies)
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount - 5% of room (no spa fee)
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = room - Silver discount + spa (no long-stay discount)
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsSilver; // Subtracts the Silver discount from roomPrice (modifying it) and assigns that result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            } // Ends the block of case 'silver'
-                            break; // Exits the membership switch so execution doesn't fall into the next case
-                            case 'gold': { // Runs if the tier is "gold"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = room - Gold discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsGold; // Subtracts the Gold discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            } // Ends the block of case 'gold'
-                            break; // Exits the membership switch
-                            case 'platinum': { // Runs if the tier is "platinum"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = room - Platinum discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsPlatinum; // Subtracts the Platinum discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            } // Ends the block of case 'platinum'
-                            break; // Exits the membership switch
-                        default: // Runs if the tier is not silver, gold, or platinum
-                                console.log("Invalid membership tier."); // Tells the user the membership tier is invalid
-                                break; // Exits the membership switch
-                            } // Ends the membership switch (inside the 'standard' room case)
-                            break; // Exits the room type switch so execution doesn't fall into 'deluxe'
-                        case 'deluxe': // Runs if the room type is "deluxe"
-                            roomPrice = deluxeRoomPrice * numberOfNights; // Room subtotal = Deluxe price x number of nights
-                            switch (membershipTier) { // Chooses a branch based on the membership tier
-                            case 'silver': { // Runs if the tier is "silver"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = room - Silver discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsSilver; // Subtracts the Silver discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            } // Ends the block of case 'silver'
-                            break; // Exits the membership switch
-                            case 'gold': { // Runs if the tier is "gold"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = room - Gold discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsGold; // Subtracts the Gold discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            } // Ends the block of case 'gold'
-                            break; // Exits the membership switch
-                            case 'platinum': { // Runs if the tier is "platinum"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = room - Platinum discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsPlatinum; // Subtracts the Platinum discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            }break; // Ends the block of case 'platinum' and exits the membership switch
-                            default: // Runs if the tier is not silver, gold, or platinum
-                                console.log("Invalid membership tier."); // Tells the user the membership tier is invalid
-                                break; // Exits the membership switch
-                        }break; // Ends the membership switch (inside 'deluxe') and exits the room type switch
+    roomType = readline.question("Enter room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar, membuang spasi, dan mengubah ke huruf kecil untuk cocok dengan case pada switch
+        if (roomType !== 'standard' && roomType !== 'deluxe' && roomType !== 'suite') { // Memeriksa apakah input bukan salah satu tipe kamar yang valid
+        console.log("Please Enter A Valid Room Type"); // Beri tahu User untuk memasukkan tipe kamar yang valid
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari addBooking() dan kembali ke menu
+        } // Menutup blok validasi tipe kamar
+
+    numberOfNights = Number(readline.question("Enter number of nights: ").trim()); // Tanya jumlah malam lalu mengubah teks menjadi angka (NaN jika bukan angka)
+        if (!Number.isInteger(numberOfNights) || numberOfNights < 1) { // Memeriksa apakah bukan bilangan bulat atau kurang dari 1
+        console.log("Please Enter A Valid Number"); // Beri tahu User untuk memasukkan angka yang valid
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari addBooking() dan kembali ke menu
+        } // Menutup blok validasi jumlah malam
+
+    const spaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Menanyakan apakah ingin spa, membuang spasi, dan mengubah jawaban ke huruf kecil
+        if (spaAnswer !== 'yes' && spaAnswer !== 'no') { // Memeriksa apakah input bukan "yes" atau "no"
+        console.log("Please Enter A Valid Answer"); // Beri tahu User untuk memasukkan jawaban yang valid
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari addBooking() dan kembali ke menu
+        } // Menutup blok validasi jawaban spa
+    spaSelected = (spaAnswer === 'yes'); // Mengubah jawaban menjadi boolean: true jika "yes", false jika "no"
+
+    console.log("Membership Tiers:"); // Print judul daftar tingkat member
+    console.log("1. Silver"); // Print opsi member Silver
+    console.log("2. Gold"); // Print opsi member Gold
+    console.log("3. Platinum"); // Print opsi member Platinum
+
+    membershipTier = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member dan mengubah ke huruf kecil untuk cocok dengan case pada switch
+        if (membershipTier !== 'silver' && membershipTier !== 'gold' && membershipTier !== 'platinum') { // Memeriksa apakah input bukan salah satu tingkat member yang valid
+        console.log("Please Enter A Valid Membership Tier"); // Beri tahu User untuk memasukkan tingkat member yang valid
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari addBooking() dan kembali ke menu
+        } // Menutup blok validasi tingkat member
+    let totalPrice: number = 0; // Deklarasi variabel yang akan menyimpan harga akhir yang harus dibayar
+    let roomPrice: number; // Deklarasi variabel yang akan menyimpan subtotal kamar (harga per malam x jumlah malam)
+                    switch (roomType) { // Memilih cabang berdasarkan tipe kamar yang dimasukkan
+                        case 'standard': // Dijalankan jika tipe kamar adalah "standard"
+                            roomPrice = standardRoomPrice * numberOfNights; // Subtotal kamar = harga Standard x jumlah malam
+                            switch (membershipTier) { // Memilih cabang berdasarkan tingkat member
+                            case 'silver': { // Dijalankan jika tingkat member adalah "silver"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih (diskon menginap lama berlaku)
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Silver + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Silver - 5% dari kamar (tanpa biaya spa)
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = kamar - diskon Silver + spa (tanpa diskon menginap lama)
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsSilver; // Mengurangi roomPrice dengan diskon Silver (mengubah nilai roomPrice) lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            } // Menutup blok case 'silver'
+                            break; // Keluar dari switch member untuk eksekusi tidak jatuh ke case berikutnya
+                            case 'gold': { // Dijalankan jika tingkat member adalah "gold"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Gold + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Gold - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = kamar - diskon Gold + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsGold; // Mengurangi roomPrice dengan diskon Gold lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            } // Menutup blok case 'gold'
+                            break; // Keluar dari switch member
+                            case 'platinum': { // Dijalankan jika tingkat member adalah "platinum"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Platinum + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Platinum - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = kamar - diskon Platinum + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsPlatinum; // Mengurangi roomPrice dengan diskon Platinum lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            } // Menutup blok case 'platinum'
+                            break; // Keluar dari switch member
+                        default: // Dijalankan jika tingkat member bukan silver, gold, atau platinum
+                                console.log("Invalid membership tier."); // Beri tahu User bahwa tingkat member tidak valid
+                                break; // Keluar dari switch member
+                            } // Menutup switch member (di dalam case kamar 'standard')
+                            break; // Keluar dari switch tipe kamar untuk eksekusi tidak jatuh ke 'deluxe'
+                        case 'deluxe': // Dijalankan jika tipe kamar adalah "deluxe"
+                            roomPrice = deluxeRoomPrice * numberOfNights; // Subtotal kamar = harga Deluxe x jumlah malam
+                            switch (membershipTier) { // Memilih cabang berdasarkan tingkat member
+                            case 'silver': { // Dijalankan jika tingkat member adalah "silver"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Silver + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Silver - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = kamar - diskon Silver + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsSilver; // Mengurangi roomPrice dengan diskon Silver lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            } // Menutup blok case 'silver'
+                            break; // Keluar dari switch member
+                            case 'gold': { // Dijalankan jika tingkat member adalah "gold"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Gold + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Gold - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = kamar - diskon Gold + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsGold; // Mengurangi roomPrice dengan diskon Gold lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            } // Menutup blok case 'gold'
+                            break; // Keluar dari switch member
+                            case 'platinum': { // Dijalankan jika tingkat member adalah "platinum"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Platinum + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Platinum - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = kamar - diskon Platinum + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsPlatinum; // Mengurangi roomPrice dengan diskon Platinum lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            }break; // Menutup blok case 'platinum' dan keluar dari switch member
+                            default: // Dijalankan jika tingkat member bukan silver, gold, atau platinum
+                                console.log("Invalid membership tier."); // Beri tahu User bahwa tingkat member tidak valid
+                                break; // Keluar dari switch member
+                        }break; // Menutup switch member (di dalam 'deluxe') dan keluar dari switch tipe kamar
                             
-                        case 'suite': // Runs if the room type is "suite"
-                            roomPrice = suiteRoomPrice * numberOfNights; // Room subtotal = Suite price x number of nights
-                            switch (membershipTier) { // Chooses a branch based on the membership tier
-                            case 'silver': { // Runs if the tier is "silver"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = room - Silver discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = room - Silver discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsSilver; // Subtracts the Silver discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            } // Ends the block of case 'silver'
-                            break; // Exits the membership switch
-                            case 'gold': { // Runs if the tier is "gold"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = room - Gold discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = room - Gold discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsGold; // Subtracts the Gold discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            } // Ends the block of case 'gold'
-                            break; // Exits the membership switch
-                            case 'platinum': { // Runs if the tier is "platinum"
-                                if (numberOfNights >= 7) { // Checks if the stay is 7 nights or more
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount + spa - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if 7+ nights and no spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = room - Platinum discount - 5% of room
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for 7+ nights
-                                } else { // Runs if the stay is fewer than 7 nights
-                                    if (spaSelected) { // Checks if the guest chose spa
-                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = room - Platinum discount + spa
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } else { // Runs if under 7 nights and no spa
-                                        totalPrice = roomPrice -= membershipDiscountsPlatinum; // Subtracts the Platinum discount from roomPrice and assigns the result to totalPrice
-                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice);
-                                        readline.question("Press Enter to continue...");
-                                    } // Ends the spa if/else for under 7 nights
-                                } // Ends the 7-nights if/else
-                            }break; // Ends the block of case 'platinum' and exits the membership switch
-                            default: // Runs if the tier is not silver, gold, or platinum
-                                console.log("Invalid membership tier."); // Tells the user the membership tier is invalid
-                                break; // Exits the membership switch
-                        }break; // Ends the membership switch (inside 'suite') and exits the room type switch
+                        case 'suite': // Dijalankan jika tipe kamar adalah "suite"
+                            roomPrice = suiteRoomPrice * numberOfNights; // Subtotal kamar = harga Suite x jumlah malam
+                            switch (membershipTier) { // Memilih cabang berdasarkan tingkat member
+                            case 'silver': { // Dijalankan jika tingkat member adalah "silver"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Silver + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Silver - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsSilver + spaPrice; // Total = kamar - diskon Silver + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsSilver; // Mengurangi roomPrice dengan diskon Silver lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            } // Menutup blok case 'silver'
+                            break; // Keluar dari switch member
+                            case 'gold': { // Dijalankan jika tingkat member adalah "gold"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Gold + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsGold - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Gold - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsGold + spaPrice; // Total = kamar - diskon Gold + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsGold; // Mengurangi roomPrice dengan diskon Gold lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            } // Menutup blok case 'gold'
+                            break; // Keluar dari switch member
+                            case 'platinum': { // Dijalankan jika tingkat member adalah "platinum"
+                                if (numberOfNights >= 7) { // Memeriksa apakah menginap 7 malam atau lebih
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Platinum + spa - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika 7+ malam dan tanpa spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum - (roomPrice * sevenNightsDiscount); // Total = kamar - diskon Platinum - 5% dari kamar
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk 7+ malam
+                                } else { // Dijalankan jika menginap kurang dari 7 malam
+                                    if (spaSelected) { // Memeriksa apakah tamu memilih spa
+                                        totalPrice = roomPrice - membershipDiscountsPlatinum + spaPrice; // Total = kamar - diskon Platinum + spa
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } else { // Dijalankan jika kurang dari 7 malam dan tanpa spa
+                                        totalPrice = roomPrice -= membershipDiscountsPlatinum; // Mengurangi roomPrice dengan diskon Platinum lalu hasilnya disimpan ke totalPrice
+                                        printReceipt(guestName, roomType, numberOfNights, spaSelected, membershipTier, totalPrice); // Print struk Booking
+                                        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                                    } // Menutup if/else spa untuk kurang dari 7 malam
+                                } // Menutup if/else 7 malam
+                            }break; // Menutup blok case 'platinum' dan keluar dari switch member
+                            default: // Dijalankan jika tingkat member bukan silver, gold, atau platinum
+                                console.log("Invalid membership tier."); // Beri tahu User bahwa tingkat member tidak valid
+                                break; // Keluar dari switch member
+                        }break; // Menutup switch member (di dalam 'suite') dan keluar dari switch tipe kamar
                             
-                        default: // Runs if the room type is not standard, deluxe, or suite
-                            console.log("Invalid room type."); // Tells the user the room type is invalid
-                            break; // Exits the room type switch
-                    } // Ends the room type switch 
-                    const newBooking: Booking = { // Builds one booking record from the validated inputs
-                        id: nextId++, // Uses the current ID, then increases the counter
-                        guestName: guestName,
-                        roomType: roomType,
-                        nights: numberOfNights,
-                        spaSelected: spaSelected,
-                        membershipTier: membershipTier,
-                        totalPrice: totalPrice
-                    };
-                    bookings.push(newBooking); // push: adds the record to the end of the array
-                    console.log(bookings);
-                    console.log("Booking added successfully, Booking ID: " + newBooking.id);
-                    readline.question("Press Enter to continue...");
-                }
-function viewBookings(): void { 
-    if (bookings.length === 0) {
-        console.log("\nNo bookings available.");
-        readline.question("Press Enter to continue...");
-        return;
-    }
+                        default: // Dijalankan jika tipe kamar bukan standard, deluxe, atau suite
+                            console.log("Invalid room type."); // Beri tahu User bahwa tipe kamar tidak valid
+                            break; // Keluar dari switch tipe kamar
+                    } // Menutup switch tipe kamar
+                    const newBooking: Booking = { // Membuat satu data Booking dari input yang sudah divalidasi
+                        id: nextId++, // Memakai ID saat ini, lalu menaikkan penghitung sebanyak 1
+                        guestName: guestName, // Mengisi nama tamu
+                        roomType: roomType, // Mengisi tipe kamar
+                        nights: numberOfNights, // Mengisi jumlah malam
+                        spaSelected: spaSelected, // Mengisi pilihan spa
+                        membershipTier: membershipTier, // Mengisi tingkat member
+                        totalPrice: totalPrice // Mengisi total harga hasil perhitungan
+                    }; // Menutup objek newBooking
+                    bookings.push(newBooking); // push: menambahkan data Booking ke akhir array bookings
+                    console.log(bookings); // Print seluruh isi array bookings ke konsol
+                    console.log("Booking added successfully, Booking ID: " + newBooking.id); // Beri tahu bahwa Booking berhasil ditambahkan beserta ID-nya
+                    readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                } // Menutup fungsi addBooking
+function viewBookings(): void { // Fungsi untuk menampilkan semua tagihan Booking
+    if (bookings.length === 0) { // Memeriksa apakah belum ada Booking sama sekali
+        console.log("\nNo bookings available."); // Beri tahu bahwa belum ada Booking
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari fungsi dan kembali ke menu
+    } // Menutup blok pemeriksaan array kosong
 
-    console.log("\n========== ALL HOTEL BILLS ==========");
+    console.log("\n========== ALL HOTEL BILLS =========="); // Print judul daftar tagihan
 
-    let totalRevenue: number = 0;
+    let totalRevenue: number = 0; // Variabel untuk menjumlahkan total pendapatan, awalnya 0
 
-    console.log("ID".padEnd(6) + "Guest".padEnd(20) + "Room".padEnd(11) + "Nights".padEnd(8) + "Spa".padEnd(6) + "Tier".padEnd(11) + "Total");
-    console.log("-".repeat(75));
+    console.log("ID".padEnd(6) + "Guest".padEnd(20) + "Room".padEnd(11) + "Nights".padEnd(8) + "Spa".padEnd(6) + "Tier".padEnd(11) + "Total"); // Print baris judul kolom dengan lebar tetap memakai padEnd
+    console.log("-".repeat(75)); // Print garis pemisah sepanjang 75 karakter
 
-    for (let i = 0; i < bookings.length; i++) {
-        const b: Booking = bookings[i]!;
-        console.log(
-            String(b.id).padEnd(6) +
-            b.guestName.slice(0, 18).padEnd(20) +
-            b.roomType.padEnd(11) +
-            String(b.nights).padEnd(8) +
-            (b.spaSelected ? "Yes" : "No").padEnd(6) +
-            b.membershipTier.padEnd(11) +
-            "Rp" + b.totalPrice.toLocaleString("id-ID")
-        );
-        totalRevenue += b.totalPrice;
-    }
+    for (let i = 0; i < bookings.length; i++) { // Perulangan untuk setiap Booking di array bookings
+        const b: Booking = bookings[i]!; // Mengambil Booking ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
+        console.log( // Print satu baris data pemesanan
+            String(b.id).padEnd(6) + // Kolom ID: diubah ke string lalu diratakan kiri selebar 6 karakter
+            b.guestName.slice(0, 18).padEnd(20) + // Kolom nama: dipotong maksimal 18 karakter lalu diratakan selebar 20 karakter
+            b.roomType.padEnd(11) + // Kolom tipe kamar selebar 11 karakter
+            String(b.nights).padEnd(8) + // Kolom jumlah malam selebar 8 karakter
+            (b.spaSelected ? "Yes" : "No").padEnd(6) + // Kolom spa: "Yes" atau "No" selebar 6 karakter
+            b.membershipTier.padEnd(11) + // Kolom tingkat member selebar 11 karakter
+            "Rp" + b.totalPrice.toLocaleString("id-ID") // Kolom total: awalan "Rp" dan angka dengan format Indonesia (pemisah titik)
+        ); // Menutup pemanggilan console.log
+        totalRevenue += b.totalPrice; // Menambahkan total harga pemesanan ini ke total pendapatan
+    } // Menutup perulangan for
 
-    console.log("-".repeat(75));
-    console.log("Total Bookings: " + bookings.length);
-    console.log("Total Revenue: Rp" + totalRevenue.toLocaleString("id-ID"));
-    console.log("=====================================");
+    console.log("-".repeat(75)); // Print garis pemisah sepanjang 75 karakter
+    console.log("Total Bookings: " + bookings.length); // Print jumlah seluruh pemesanan
+    console.log("Total Revenue: Rp" + totalRevenue.toLocaleString("id-ID")); // Print total pendapatan dengan format angka Indonesia
+    console.log("====================================="); // Print garis penutup
 
-    const input: string = readline.question("\nEnter a booking ID to see its details (or press Enter to go back): ").trim();
-    if (input !== "") {
-        const booking = bookings.find((b) => b.id === Number(input));
-        if (booking === undefined) {
-            console.log("Booking with ID " + input + " was not found.");
-        } else {
-            printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice);
-        }
-    }
+    const input: string = readline.question("\nEnter a booking ID to see its details (or press Enter to go back): ").trim(); // Tanya ID pemesanan untuk dilihat detailnya (atau Enter untuk kembali)
+    if (input !== "") { // Memeriksa apakah User mengisi sesuatu (tidak kosong)
+        const booking = bookings.find((b) => b.id === Number(input)); // Mencari pemesanan yang ID-nya sama dengan input (diubah ke angka)
+        if (booking === undefined) { // Memeriksa apakah pemesanan tidak ditemukan
+            console.log("Booking with ID " + input + " was not found."); // Beri tahu bahwa pemesanan dengan ID tersebut tidak ditemukan
+        } else { // Dijalankan jika pemesanan ditemukan
+            printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk dari pemesanan yang ditemukan
+        } // Menutup if/else pemesanan ditemukan atau tidak
+    } // Menutup blok pemeriksaan input tidak kosong
 
-    readline.question("Press Enter to continue...");
-}
-function calculateTotalPrice(roomType: string, nights: number, spaSelected: boolean, membershipTier: string): number {
-    let roomPricePerNight: number = 0;
-    if (roomType === 'standard') {
-        roomPricePerNight = standardRoomPrice;
-    } else if (roomType === 'deluxe') {
-        roomPricePerNight = deluxeRoomPrice;
-    } else if (roomType === 'suite') {
-        roomPricePerNight = suiteRoomPrice;
-    }
+    readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+} // Menutup fungsi viewBookings
+function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untuk mengubah pemesanan; baris ini juga memeriksa apakah belum ada pemesanan sama sekali
+        console.log("\nNo bookings available."); // Beri tahu bahwa belum ada pemesanan
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari fungsi dan kembali ke menu
+    } // Menutup blok pemeriksaan array kosong
 
-    const roomPrice: number = roomPricePerNight * nights;
+    const inputId: number = Number(readline.question("\nEnter Booking ID to update: ").trim()); // Tanya ID pemesanan yang ingin diubah lalu mengubahnya menjadi angka
+    let targetIndex: number = -1; // Variabel untuk menyimpan posisi (indeks) pemesanan di array; -1 berarti belum ditemukan
 
-    let membershipDiscount: number = 0;
-    if (membershipTier === 'silver') {
-        membershipDiscount = membershipDiscountsSilver;
-    } else if (membershipTier === 'gold') {
-        membershipDiscount = membershipDiscountsGold;
-    } else if (membershipTier === 'platinum') {
-        membershipDiscount = membershipDiscountsPlatinum;
-    }
+    for (let i = 0; i < bookings.length; i++) { // Perulangan untuk mencari pemesanan di seluruh array
+        const currentBooking: Booking = bookings[i]!; // Mengambil pemesanan ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
+        if (currentBooking.id === inputId) { // Memeriksa apakah ID pemesanan ini sama dengan ID yang dicari
+            targetIndex = i; // Menyimpan indeks pemesanan yang ditemukan
+            break; // Menghentikan perulangan karena pemesanan sudah ketemu
+        } // Menutup blok if pencocokan ID
+    } // Menutup perulangan for
 
-    const longStayDiscount: number = nights >= 7 ? roomPrice * sevenNightsDiscount : 0;
-    const spaFee: number = spaSelected ? spaPrice : 0;
+    if (targetIndex === -1) { // Memeriksa apakah pemesanan tidak ditemukan
+        console.log("Booking not found."); // Beri tahu bahwa pemesanan tidak ditemukan
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari fungsi dan kembali ke menu
+    } // Menutup blok pemeriksaan pemesanan tidak ditemukan
 
-    return roomPrice - membershipDiscount + spaFee - longStayDiscount;
-}
+    const booking: Booking = bookings[targetIndex]!; // Mengambil objek pemesanan yang akan diubah (referensi langsung ke data di array)
+    let keepUpdating: boolean = true; // Penanda perulangan menu ubah; selama true menu akan terus ditampilkan
+    let changesMade: boolean = false; // Penanda apakah sudah ada perubahan yang dilakukan, awalnya false
 
-function updateBooking(): void {
-    if (bookings.length === 0) {
-        console.log("\nNo bookings available.");
-        readline.question("Press Enter to continue...");
-        return;
-    }
+    while (keepUpdating) { // Perulangan menu ubah: berjalan terus sampai keepUpdating menjadi false
+        console.log("\nCurrent booking:"); // Print judul data pemesanan saat ini
+        printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk pemesanan dengan data terbaru
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
 
-    const inputId: number = Number(readline.question("\nEnter Booking ID to update: ").trim());
-    let targetIndex: number = -1;
+        console.log("\nWhat would you like to change?"); // Menanyakan bagian mana yang ingin diubah
+        console.log("1. Room Type"); // Opsi 1: ubah tipe kamar
+        console.log("2. Number of Nights"); // Opsi 2: ubah jumlah malam
+        console.log("3. Membership Tier"); // Opsi 3: ubah tingkat member
+        console.log("4. Spa Service"); // Opsi 4: ubah layanan spa
+        console.log("5. Cancel"); // Opsi 5: batal / keluar dari menu ubah
 
-    for (let i = 0; i < bookings.length; i++) {
-        const currentBooking: Booking = bookings[i]!;
-        if (currentBooking.id === inputId) {
-            targetIndex = i;
-            break;
-        }
-    }
+        let fieldChoice: string = readline.question("Choose an option (1-5): ").trim(); // Tanya pilihan bagian yang diubah dan membuang spasi di awal/akhir
+        while (fieldChoice !== '1' && fieldChoice !== '2' && fieldChoice !== '3' && fieldChoice !== '4' && fieldChoice !== '5') { // Mengulang selama pilihan bukan 1 sampai 5
+            console.log("Invalid option. Please enter 1-5."); // Beri tahu bahwa pilihan tidak valid
+            fieldChoice = readline.question("Choose an option (1-5): ").trim(); // Tanya pilihan lagi
+        } // Menutup perulangan validasi pilihan
 
-    if (targetIndex === -1) {
-        console.log("Booking not found.");
-        readline.question("Press Enter to continue...");
-        return;
-    }
+        if (fieldChoice === '1') { // Jika User memilih 1 (ubah tipe kamar)
+            let newRoomType: string = readline.question("Enter new room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar baru, membuang spasi, dan mengubah ke huruf kecil
+            while (newRoomType !== 'standard' && newRoomType !== 'deluxe' && newRoomType !== 'suite') { // Mengulang selama input bukan tipe kamar yang valid
+                console.log("Invalid room type."); // Beri tahu bahwa tipe kamar tidak valid
+                newRoomType = readline.question("Enter new room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar baru lagi
+            } // Menutup perulangan validasi tipe kamar
+            booking.roomType = newRoomType; // Menyimpan tipe kamar baru ke data pemesanan
+            changesMade = true; // Menandai bahwa sudah ada perubahan
+        } else if (fieldChoice === '2') { // Jika User memilih 2 (ubah jumlah malam)
+            let newNights: number = Number(readline.question("Enter new number of nights: ").trim()); // Tanya jumlah malam baru lalu mengubahnya menjadi angka
+            while (!Number.isInteger(newNights) || newNights < 1) { // Mengulang selama bukan bilangan bulat atau kurang dari 1
+                console.log("Invalid number of nights. Must be at least 1."); // Beri tahu bahwa jumlah malam tidak valid (minimal 1)
+                newNights = Number(readline.question("Enter new number of nights: ").trim()); // Tanya jumlah malam baru lagi
+            } // Menutup perulangan validasi jumlah malam
+            booking.nights = newNights; // Menyimpan jumlah malam baru ke data pemesanan
+            changesMade = true; // Menandai bahwa sudah ada perubahan
+        } else if (fieldChoice === '3') { // Jika User memilih 3 (ubah tingkat member)
+            let newTier: string = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member baru, membuang spasi, dan mengubah ke huruf kecil
+            while (newTier !== 'silver' && newTier !== 'gold' && newTier !== 'platinum') { // Mengulang selama input bukan tingkat member yang valid
+                console.log("Invalid membership tier."); // Beri tahu bahwa tingkat member tidak valid
+                newTier = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member baru lagi
+            } // Menutup perulangan validasi tingkat member
+            booking.membershipTier = newTier; // Menyimpan tingkat member baru ke data pemesanan
+            changesMade = true; // Menandai bahwa sudah ada perubahan
+        } else if (fieldChoice === '4') { // Jika User memilih 4 (ubah layanan spa)
+            let newSpaAnswer: string = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Menanyakan apakah ingin spa, membuang spasi, dan mengubah ke huruf kecil
+            while (newSpaAnswer !== 'yes' && newSpaAnswer !== 'no') { // Mengulang selama jawaban bukan "yes" atau "no"
+                console.log("Invalid answer. Please enter yes or no."); // Beri tahu bahwa jawaban tidak valid
+                newSpaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Menanyakan lagi apakah ingin spa
+            } // Menutup perulangan validasi jawaban spa
+            booking.spaSelected = (newSpaAnswer === 'yes'); // Menyimpan true jika jawaban "yes", false jika "no"
+            changesMade = true; // Menandai bahwa sudah ada perubahan
+        } else if (fieldChoice === '5') { // Jika User memilih 5 (batal / selesai)
+            console.log("Update cancelled."); // Beri tahu bahwa proses ubah dihentikan
+            keepUpdating = false; // Mengatur penanda untuk perulangan menu ubah berhenti
+            continue; // Melewati sisa isi perulangan (termasuk hitung ulang harga) lalu mengecek kondisi while lagi
+        } // Menutup rangkaian if/else pilihan bagian yang diubah
 
-    const booking: Booking = bookings[targetIndex]!;
+        // Recalculate right after each change so the menu always shows the current price
+        booking.totalPrice = calculateTotalPrice( // Menghitung ulang total harga dan menyimpannya ke data pemesanan
+            booking.roomType, // Argumen 1: tipe kamar saat ini
+            booking.nights, // Argumen 2: jumlah malam saat ini
+            booking.spaSelected, // Argumen 3: pilihan spa saat ini
+            booking.membershipTier // Argumen 4: tingkat member saat ini
+        ); // Menutup pemanggilan calculateTotalPrice
 
-    console.log("\nWhat would you like to change?");
-    console.log("1. Room Type");
-    console.log("2. Number of Nights");
-    console.log("3. Membership Tier");
-    console.log("4. Spa Service");
+        console.log("\nBooking updated successfully"); // Beri tahu bahwa pemesanan berhasil diperbarui
+    } // Menutup perulangan while menu ubah
 
-    let fieldChoice: string = readline.question("Choose an option (1-4): ").trim();
-    while (fieldChoice !== '1' && fieldChoice !== '2' && fieldChoice !== '3' && fieldChoice !== '4') {
-        console.log("Invalid option. Please enter 1-4.");
-        fieldChoice = readline.question("Choose an option (1-4): ").trim();
-    }
+    if (changesMade) { // Memeriksa apakah ada perubahan yang dilakukan
+        console.log("\nFinal booking:"); // Print judul data pemesanan akhir
+        printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk akhir setelah semua perubahan
+    } else { // Dijalankan jika tidak ada perubahan sama sekali
+        console.log("No changes were made."); // Beri tahu bahwa tidak ada perubahan
+    } // Menutup if/else changesMade
+    readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+} // Menutup fungsi updateBooking
 
-    if (fieldChoice === '1') {
-        let newRoomType: string = readline.question("Enter new room type (Standard/Deluxe/Suite): ").trim().toLowerCase();
-        while (newRoomType !== 'standard' && newRoomType !== 'deluxe' && newRoomType !== 'suite') {
-            console.log("Invalid room type.");
-            newRoomType = readline.question("Enter new room type (Standard/Deluxe/Suite): ").trim().toLowerCase();
-        }
-        booking.roomType = newRoomType;
-    } else if (fieldChoice === '2') {
-        let newNights: number = Number(readline.question("Enter new number of nights: ").trim());
-        while (!Number.isInteger(newNights) || newNights < 1) {
-            console.log("Invalid number of nights. Must be at least 1.");
-            newNights = Number(readline.question("Enter new number of nights: ").trim());
-        }
-        booking.nights = newNights;
-    } else if (fieldChoice === '3') {
-        let newTier: string = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase();
-        while (newTier !== 'silver' && newTier !== 'gold' && newTier !== 'platinum') {
-            console.log("Invalid membership tier.");
-            newTier = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase();
-        }
-        booking.membershipTier = newTier;
-    } else if (fieldChoice === '4') {
-        let newSpaAnswer: string = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase();
-        while (newSpaAnswer !== 'yes' && newSpaAnswer !== 'no') {
-            console.log("Invalid answer. Please enter yes or no.");
-            newSpaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase();
-        }
-        booking.spaSelected = (newSpaAnswer === 'yes');
-    }
+function cancelBooking(): void { // Fungsi untuk membatalkan (menghapus) pemesanan
+    if (bookings.length === 0) { // Memeriksa apakah belum ada pemesanan sama sekali
+        console.log("\nNo bookings available."); // Beri tahu bahwa belum ada Booking
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari fungsi dan kembali ke menu
+    } // Menutup blok pemeriksaan array kosong
 
-    booking.totalPrice = calculateTotalPrice(
-        booking.roomType,
-        booking.nights,
-        booking.spaSelected,
-        booking.membershipTier
-    );
+    const inputId: number = Number(readline.question("\nEnter Booking ID to cancel: ").trim()); // Tanya ID lalu mengubahnya menjadi angka
 
-    console.log("\nBooking updated successfully");
-    printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice);
-    readline.question("Press Enter to continue...");
-}
-function cancelBooking(): void { console.log("Cancel Booking: not built yet."); }
-function findBooking(): void { console.log("Find Booking: not built yet."); }
+    // Step 3: cari ID di dalam array
+    const targetIndex: number = bookings.findIndex((b) => b.id === inputId); // findIndex mengembalikan posisi data, atau -1 jika tidak ditemukan
+    if (targetIndex === -1) { // Memeriksa apakah Booking tidak ditemukan
+        console.log("Booking not found."); // Beri tahu bahwa Booking tidak ditemukan
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari fungsi dan kembali ke menu
+    } // Menutup blok pemeriksaan Booking tidak ditemukan
 
-let run: boolean = true;
+    const booking: Booking = bookings[targetIndex]!; // Mengambil data Booking yang ditemukan
+    printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk Booking
 
-while (run) {
-    showMenu();
-    const choice: string = askMenuChoice();
+    let confirm: string = readline.question("Are you sure you want to cancel this booking? (Y/N): ").trim().toUpperCase(); // Tanya  dan mengubah ke huruf besar
+    while (confirm !== 'Y' && confirm !== 'N') { // Mengulang selama jawaban bukan Y atau N
+        console.log("Invalid answer. Please enter Y or N."); // Beri tahu bahwa jawaban tidak valid
+        confirm = readline.question("Are you sure you want to cancel this booking? (Y/N): ").trim().toUpperCase(); // Tanya konfirmasi lagi
+    } // Menutup perulangan validasi konfirmasi
 
-    switch (choice) {
-        case '1': addBooking(); break;
-        case '2': viewBookings(); break;
-        case '3': updateBooking(); break;
-        case '4': cancelBooking(); break;
-        case '5': findBooking(); break;
-        case '6':
-            console.log("Goodbye!");
-            run = false;
-            break;
-        default:
-            console.log("Invalid option. Please enter 1-6.");
-            readline.question("Press Enter to continue...");
-            break;
-    }
-}
+    if (confirm === 'Y') { // Jika User setuju membatalkan
+        bookings.splice(targetIndex, 1); // splice: menghapus 1 data mulai dari posisi targetIndex
+        console.log("Booking cancelled."); // Beri tahu bahwa Booking sudah dibatalkan
+    } else { // Jika User menjawab N
+        console.log("Cancellation aborted."); // Beri tahu bahwa pembatalan tidak jadi dilakukan
+    } // Menutup if/else 
+
+    readline.question("Press Enter to continue..."); // Menunggu User ketik Enter, lalu fungsi selesai
+} // Menutup fungsi cancelBooking
+
+function findBooking(): void { console.log("Find Booking: not built yet."); } // Fungsi pencarian Booking; saat ini hanya mencetak pesan bahwa fitur belum dibuat
+
+let run: boolean = true; // Penanda perulangan program utama; selama true menu terus ditampilkan
+
+while (run) { // Perulangan utama program: berjalan terus sampai run menjadi false
+    showMenu(); // Menampilkan menu utama
+    const choice: string = askMenuChoice(); // Tanya pilihan menu dari User dan menyimpannya
+
+    switch (choice) { // Memilih aksi berdasarkan pilihan menu
+        case '1': addBooking(); break; // Pilihan 1: menjalankan fungsi tambah Booking lalu keluar dari switch
+        case '2': viewBookings(); break; // Pilihan 2: menjalankan fungsi lihat semua tagihan lalu keluar dari switch
+        case '3': updateBooking(); break; // Pilihan 3: menjalankan fungsi ubah Booking lalu keluar dari switch
+        case '4': cancelBooking(); break; // Pilihan 4: menjalankan fungsi batalkan Booking lalu keluar dari switch
+        case '5': findBooking(); break; // Pilihan 5: menjalankan fungsi cari Booking lalu keluar dari switch
+        case '6': // Pilihan 6: keluar dari program
+            console.log("Goodbye!"); // Print pesan perpisahan
+            run = false; // Mengatur penanda untuk perulangan utama berhenti
+            break; // Keluar dari switch
+        default: // Dijalankan jika pilihan bukan 1 sampai 6
+            console.log("Invalid option. Please enter 1-6."); // Beri tahu bahwa pilihan tidak valid
+            readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+            break; // Keluar dari switch
+    } // Menutup switch menu utama
+} // Menutup perulangan utama while
