@@ -448,7 +448,112 @@ function viewBookings(): void {
 
     readline.question("Press Enter to continue...");
 }
-function updateBooking(): void { console.log("Update Booking: not built yet."); }
+function calculateTotalPrice(roomType: string, nights: number, spaSelected: boolean, membershipTier: string): number {
+    let roomPricePerNight: number = 0;
+    if (roomType === 'standard') {
+        roomPricePerNight = standardRoomPrice;
+    } else if (roomType === 'deluxe') {
+        roomPricePerNight = deluxeRoomPrice;
+    } else if (roomType === 'suite') {
+        roomPricePerNight = suiteRoomPrice;
+    }
+
+    const roomPrice: number = roomPricePerNight * nights;
+
+    let membershipDiscount: number = 0;
+    if (membershipTier === 'silver') {
+        membershipDiscount = membershipDiscountsSilver;
+    } else if (membershipTier === 'gold') {
+        membershipDiscount = membershipDiscountsGold;
+    } else if (membershipTier === 'platinum') {
+        membershipDiscount = membershipDiscountsPlatinum;
+    }
+
+    const longStayDiscount: number = nights >= 7 ? roomPrice * sevenNightsDiscount : 0;
+    const spaFee: number = spaSelected ? spaPrice : 0;
+
+    return roomPrice - membershipDiscount + spaFee - longStayDiscount;
+}
+
+function updateBooking(): void {
+    if (bookings.length === 0) {
+        console.log("\nNo bookings available.");
+        readline.question("Press Enter to continue...");
+        return;
+    }
+
+    const inputId: number = Number(readline.question("\nEnter Booking ID to update: ").trim());
+    let targetIndex: number = -1;
+
+    for (let i = 0; i < bookings.length; i++) {
+        const currentBooking: Booking = bookings[i]!;
+        if (currentBooking.id === inputId) {
+            targetIndex = i;
+            break;
+        }
+    }
+
+    if (targetIndex === -1) {
+        console.log("Booking not found.");
+        readline.question("Press Enter to continue...");
+        return;
+    }
+
+    const booking: Booking = bookings[targetIndex]!;
+
+    console.log("\nWhat would you like to change?");
+    console.log("1. Room Type");
+    console.log("2. Number of Nights");
+    console.log("3. Membership Tier");
+    console.log("4. Spa Service");
+
+    let fieldChoice: string = readline.question("Choose an option (1-4): ").trim();
+    while (fieldChoice !== '1' && fieldChoice !== '2' && fieldChoice !== '3' && fieldChoice !== '4') {
+        console.log("Invalid option. Please enter 1-4.");
+        fieldChoice = readline.question("Choose an option (1-4): ").trim();
+    }
+
+    if (fieldChoice === '1') {
+        let newRoomType: string = readline.question("Enter new room type (Standard/Deluxe/Suite): ").trim().toLowerCase();
+        while (newRoomType !== 'standard' && newRoomType !== 'deluxe' && newRoomType !== 'suite') {
+            console.log("Invalid room type.");
+            newRoomType = readline.question("Enter new room type (Standard/Deluxe/Suite): ").trim().toLowerCase();
+        }
+        booking.roomType = newRoomType;
+    } else if (fieldChoice === '2') {
+        let newNights: number = Number(readline.question("Enter new number of nights: ").trim());
+        while (!Number.isInteger(newNights) || newNights < 1) {
+            console.log("Invalid number of nights. Must be at least 1.");
+            newNights = Number(readline.question("Enter new number of nights: ").trim());
+        }
+        booking.nights = newNights;
+    } else if (fieldChoice === '3') {
+        let newTier: string = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase();
+        while (newTier !== 'silver' && newTier !== 'gold' && newTier !== 'platinum') {
+            console.log("Invalid membership tier.");
+            newTier = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase();
+        }
+        booking.membershipTier = newTier;
+    } else if (fieldChoice === '4') {
+        let newSpaAnswer: string = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase();
+        while (newSpaAnswer !== 'yes' && newSpaAnswer !== 'no') {
+            console.log("Invalid answer. Please enter yes or no.");
+            newSpaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase();
+        }
+        booking.spaSelected = (newSpaAnswer === 'yes');
+    }
+
+    booking.totalPrice = calculateTotalPrice(
+        booking.roomType,
+        booking.nights,
+        booking.spaSelected,
+        booking.membershipTier
+    );
+
+    console.log("\nBooking updated successfully");
+    printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice);
+    readline.question("Press Enter to continue...");
+}
 function cancelBooking(): void { console.log("Cancel Booking: not built yet."); }
 function findBooking(): void { console.log("Find Booking: not built yet."); }
 
