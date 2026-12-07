@@ -673,10 +673,6 @@ function findBooking(): void { if (bookings.length === 0) { // Fungsi untuk menc
                 DefaultFilter = (b: Booking) => b.totalPrice >= minPrice && b.totalPrice <= maxPrice; // Menetapkan fungsi filter untuk memeriksa apakah harga total berada dalam rentang yang diberikan
                 break; // Keluar dari switch filterChoice
             }
-            default: // Dijalankan jika pilihan filter bukan 1, 2, atau 3
-                console.log("Invalid filter option."); // Beri tahu bahwa pilihan filter tidak valid
-                readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-                return; // Keluar dari fungsi dan kembali ke menu
         }
     }
 
