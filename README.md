@@ -61,7 +61,7 @@ node dist/RoomLedger.js
       <td>263140700111014</td>
       <td>sheeezys@gmail.com</td>
       <td>Update Feature, Delete Feature</td>
-      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/7</td>
+      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/12</td>
     </tr>
     <tr>
       <td>3</td>
@@ -69,7 +69,7 @@ node dist/RoomLedger.js
       <td>263140700111043</td>
       <td>mhmdprabudewa@student.ub.ac.id</td>
       <td>Read Feature, Search Feature</td>
-      <td>-</td>
+      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/9</td>
     </tr>
   </tbody>
 </table>
