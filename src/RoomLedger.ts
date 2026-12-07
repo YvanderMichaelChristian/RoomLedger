@@ -116,10 +116,10 @@ function addBooking(): void { // Fungsi untuk menambah Booking baru
     guestName: string; // Deklarasi variabel untuk menyimpan nama tamu sebagai string (teks)
 
     guestName = readline.question("Enter Guest Name: ").trim(); // Tanya nama tamu dan membuang spasi di awal/akhir
-        if (guestName === "") { // Memeriksa apakah nama tamu kosong
+        while (guestName === "") { // Memeriksa apakah nama tamu kosong
             console.log("Guest name must not be empty."); // Beri tahu bahwa nama tidak boleh kosong
             readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-            return; // Keluar dari addBooking() dan kembali ke menu utama
+            guestName = readline.question("Enter Guest Name: ").trim(); // Tanya nama tamu lagi
         } // Menutup blok validasi nama tamu
 
         console.log("==PRICES=="); // Print judul daftar harga
@@ -129,24 +129,24 @@ function addBooking(): void { // Fungsi untuk menambah Booking baru
     console.log("4. Spa - Rp" + spaPrice); // Print harga spa
 
     roomType = readline.question("Enter room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar, membuang spasi, dan mengubah ke huruf kecil untuk cocok dengan case pada switch
-        if (roomType !== 'standard' && roomType !== 'deluxe' && roomType !== 'suite') { // Memeriksa apakah input bukan salah satu tipe kamar yang valid
+        while (roomType !== 'standard' && roomType !== 'deluxe' && roomType !== 'suite') { // Memeriksa apakah input bukan salah satu tipe kamar yang valid
         console.log("Please Enter A Valid Room Type"); // Beri tahu User untuk memasukkan tipe kamar yang valid
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-        return; // Keluar dari addBooking() dan kembali ke menu
+        roomType = readline.question("Enter room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar lagi
         } // Menutup blok validasi tipe kamar
 
     numberOfNights = Number(readline.question("Enter number of nights: ").trim()); // Tanya jumlah malam lalu mengubah teks menjadi angka (NaN jika bukan angka)
-        if (!Number.isInteger(numberOfNights) || numberOfNights < 1) { // Memeriksa apakah bukan bilangan bulat atau kurang dari 1
+        while (!Number.isInteger(numberOfNights) || numberOfNights < 1) { // Memeriksa apakah bukan bilangan bulat atau kurang dari 1
         console.log("Please Enter A Valid Number"); // Beri tahu User untuk memasukkan angka yang valid
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-        return; // Keluar dari addBooking() dan kembali ke menu
+        numberOfNights = Number(readline.question("Enter number of nights: ").trim()); // Tanya jumlah malam lagi
         } // Menutup blok validasi jumlah malam
 
-    const spaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Menanyakan apakah ingin spa, membuang spasi, dan mengubah jawaban ke huruf kecil
-        if (spaAnswer !== 'yes' && spaAnswer !== 'no') { // Memeriksa apakah input bukan "yes" atau "no"
+    let spaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Menanyakan apakah ingin spa, membuang spasi, dan mengubah jawaban ke huruf kecil
+        while (spaAnswer !== 'yes' && spaAnswer !== 'no') { // Memeriksa apakah input bukan "yes" atau "no"
         console.log("Please Enter A Valid Answer"); // Beri tahu User untuk memasukkan jawaban yang valid
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-        return; // Keluar dari addBooking() dan kembali ke menu
+        spaAnswer = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Tanya jawaban spa lagi
         } // Menutup blok validasi jawaban spa
     spaSelected = (spaAnswer === 'yes'); // Mengubah jawaban menjadi boolean: true jika "yes", false jika "no"
 
@@ -155,11 +155,11 @@ function addBooking(): void { // Fungsi untuk menambah Booking baru
     console.log("2. Gold"); // Print opsi member Gold
     console.log("3. Platinum"); // Print opsi member Platinum
 
-    membershipTier = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member dan mengubah ke huruf kecil untuk cocok dengan case pada switch
-        if (membershipTier !== 'silver' && membershipTier !== 'gold' && membershipTier !== 'platinum') { // Memeriksa apakah input bukan salah satu tingkat member yang valid
+        membershipTier = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member dan mengubah ke huruf kecil untuk cocok dengan case pada switch
+        while (membershipTier !== 'silver' && membershipTier !== 'gold' && membershipTier !== 'platinum') { // Memeriksa apakah input bukan salah satu tingkat member yang valid
         console.log("Please Enter A Valid Membership Tier"); // Beri tahu User untuk memasukkan tingkat member yang valid
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-        return; // Keluar dari addBooking() dan kembali ke menu
+        membershipTier = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member lagi
         } // Menutup blok validasi tingkat member
     let totalPrice: number = 0; // Deklarasi variabel yang akan menyimpan harga akhir yang harus dibayar
     let roomPrice: number; // Deklarasi variabel yang akan menyimpan subtotal kamar (harga per malam x jumlah malam)
@@ -436,7 +436,7 @@ function viewBookings(): void { // Fungsi untuk menampilkan semua tagihan Bookin
 
     for (let i = 0; i < bookings.length; i++) { // Perulangan untuk setiap Booking di array bookings
         const b: Booking = bookings[i]!; // Mengambil Booking ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
-        console.log( // Print satu baris data pemesanan
+        console.log( // Print satu baris data Booking
             String(b.id).padEnd(6) + // Kolom ID: diubah ke string lalu diratakan kiri selebar 6 karakter
             b.guestName.slice(0, 18).padEnd(20) + // Kolom nama: dipotong maksimal 18 karakter lalu diratakan selebar 20 karakter
             b.roomType.padEnd(11) + // Kolom tipe kamar selebar 11 karakter
@@ -445,56 +445,56 @@ function viewBookings(): void { // Fungsi untuk menampilkan semua tagihan Bookin
             b.membershipTier.padEnd(11) + // Kolom tingkat member selebar 11 karakter
             "Rp" + b.totalPrice.toLocaleString("id-ID") // Kolom total: awalan "Rp" dan angka dengan format Indonesia (pemisah titik)
         ); // Menutup pemanggilan console.log
-        totalRevenue += b.totalPrice; // Menambahkan total harga pemesanan ini ke total pendapatan
+        totalRevenue += b.totalPrice; // Menambahkan total harga Booking ini ke total pendapatan
     } // Menutup perulangan for
 
     console.log("-".repeat(75)); // Print garis pemisah sepanjang 75 karakter
-    console.log("Total Bookings: " + bookings.length); // Print jumlah seluruh pemesanan
+    console.log("Total Bookings: " + bookings.length); // Print jumlah seluruh Booking
     console.log("Total Revenue: Rp" + totalRevenue.toLocaleString("id-ID")); // Print total pendapatan dengan format angka Indonesia
     console.log("====================================="); // Print garis penutup
 
-    const input: string = readline.question("\nEnter a booking ID to see its details (or press Enter to go back): ").trim(); // Tanya ID pemesanan untuk dilihat detailnya (atau Enter untuk kembali)
+    const input: string = readline.question("\nEnter a booking ID to see its details (or press Enter to go back): ").trim(); // Tanya ID Booking untuk dilihat detailnya (atau Enter untuk kembali)
     if (input !== "") { // Memeriksa apakah User mengisi sesuatu (tidak kosong)
-        const booking = bookings.find((b) => b.id === Number(input)); // Mencari pemesanan yang ID-nya sama dengan input (diubah ke angka)
-        if (booking === undefined) { // Memeriksa apakah pemesanan tidak ditemukan
-            console.log("Booking with ID " + input + " was not found."); // Beri tahu bahwa pemesanan dengan ID tersebut tidak ditemukan
-        } else { // Dijalankan jika pemesanan ditemukan
-            printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk dari pemesanan yang ditemukan
-        } // Menutup if/else pemesanan ditemukan atau tidak
+        const booking = bookings.find((b) => b.id === Number(input)); // Mencari Booking yang ID-nya sama dengan input (diubah ke angka)
+        if (booking === undefined) { // Memeriksa apakah Booking tidak ditemukan
+            console.log("Booking with ID " + input + " was not found."); // Beri tahu bahwa Booking dengan ID tersebut tidak ditemukan
+        } else { // Dijalankan jika Booking ditemukan
+            printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk dari Booking yang ditemukan
+        } // Menutup if/else Booking ditemukan atau tidak
     } // Menutup blok pemeriksaan input tidak kosong
 
     readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
 } // Menutup fungsi viewBookings
-function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untuk mengubah pemesanan; baris ini juga memeriksa apakah belum ada pemesanan sama sekali
-        console.log("\nNo bookings available."); // Beri tahu bahwa belum ada pemesanan
+function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untuk mengubah Booking; baris ini juga memeriksa apakah belum ada Booking sama sekali
+        console.log("\nNo bookings available."); // Beri tahu bahwa belum ada Booking
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
         return; // Keluar dari fungsi dan kembali ke menu
     } // Menutup blok pemeriksaan array kosong
 
-    const inputId: number = Number(readline.question("\nEnter Booking ID to update: ").trim()); // Tanya ID pemesanan yang ingin diubah lalu mengubahnya menjadi angka
-    let targetIndex: number = -1; // Variabel untuk menyimpan posisi (indeks) pemesanan di array; -1 berarti belum ditemukan
+    const inputId: number = Number(readline.question("\nEnter Booking ID to update: ").trim()); // Tanya ID Booking yang ingin diubah lalu mengubahnya menjadi angka
+    let targetIndex: number = -1; // Variabel untuk menyimpan posisi (indeks) Booking di array; -1 berarti belum ditemukan
 
-    for (let i = 0; i < bookings.length; i++) { // Perulangan untuk mencari pemesanan di seluruh array
-        const currentBooking: Booking = bookings[i]!; // Mengambil pemesanan ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
-        if (currentBooking.id === inputId) { // Memeriksa apakah ID pemesanan ini sama dengan ID yang dicari
-            targetIndex = i; // Menyimpan indeks pemesanan yang ditemukan
-            break; // Menghentikan perulangan karena pemesanan sudah ketemu
+    for (let i = 0; i < bookings.length; i++) { // Perulangan untuk mencari Booking di seluruh array
+        const currentBooking: Booking = bookings[i]!; // Mengambil Booking ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
+        if (currentBooking.id === inputId) { // Memeriksa apakah ID Booking ini sama dengan ID yang dicari
+            targetIndex = i; // Menyimpan indeks Booking yang ditemukan
+            break; // Menghentikan perulangan karena Booking sudah ketemu
         } // Menutup blok if pencocokan ID
     } // Menutup perulangan for
 
-    if (targetIndex === -1) { // Memeriksa apakah pemesanan tidak ditemukan
-        console.log("Booking not found."); // Beri tahu bahwa pemesanan tidak ditemukan
+    if (targetIndex === -1) { // Memeriksa apakah Booking tidak ditemukan
+        console.log("Booking not found."); // Beri tahu bahwa Booking tidak ditemukan
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
         return; // Keluar dari fungsi dan kembali ke menu
-    } // Menutup blok pemeriksaan pemesanan tidak ditemukan
+    } // Menutup blok pemeriksaan Booking tidak ditemukan
 
-    const booking: Booking = bookings[targetIndex]!; // Mengambil objek pemesanan yang akan diubah (referensi langsung ke data di array)
+    const booking: Booking = bookings[targetIndex]!; // Mengambil objek Booking yang akan diubah (referensi langsung ke data di array)
     let keepUpdating: boolean = true; // Penanda perulangan menu ubah; selama true menu akan terus ditampilkan
     let changesMade: boolean = false; // Penanda apakah sudah ada perubahan yang dilakukan, awalnya false
 
     while (keepUpdating) { // Perulangan menu ubah: berjalan terus sampai keepUpdating menjadi false
-        console.log("\nCurrent booking:"); // Print judul data pemesanan saat ini
-        printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk pemesanan dengan data terbaru
+        console.log("\nCurrent booking:"); // Print judul data Booking saat ini
+        printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk Booking dengan data terbaru
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
 
         console.log("\nWhat would you like to change?"); // Menanyakan bagian mana yang ingin diubah
@@ -516,7 +516,7 @@ function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untu
                 console.log("Invalid room type."); // Beri tahu bahwa tipe kamar tidak valid
                 newRoomType = readline.question("Enter new room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar baru lagi
             } // Menutup perulangan validasi tipe kamar
-            booking.roomType = newRoomType; // Menyimpan tipe kamar baru ke data pemesanan
+            booking.roomType = newRoomType; // Menyimpan tipe kamar baru ke data Booking
             changesMade = true; // Menandai bahwa sudah ada perubahan
         } else if (fieldChoice === '2') { // Jika User memilih 2 (ubah jumlah malam)
             let newNights: number = Number(readline.question("Enter new number of nights: ").trim()); // Tanya jumlah malam baru lalu mengubahnya menjadi angka
@@ -524,7 +524,7 @@ function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untu
                 console.log("Invalid number of nights. Must be at least 1."); // Beri tahu bahwa jumlah malam tidak valid (minimal 1)
                 newNights = Number(readline.question("Enter new number of nights: ").trim()); // Tanya jumlah malam baru lagi
             } // Menutup perulangan validasi jumlah malam
-            booking.nights = newNights; // Menyimpan jumlah malam baru ke data pemesanan
+            booking.nights = newNights; // Menyimpan jumlah malam baru ke data Booking
             changesMade = true; // Menandai bahwa sudah ada perubahan
         } else if (fieldChoice === '3') { // Jika User memilih 3 (ubah tingkat member)
             let newTier: string = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member baru, membuang spasi, dan mengubah ke huruf kecil
@@ -532,7 +532,7 @@ function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untu
                 console.log("Invalid membership tier."); // Beri tahu bahwa tingkat member tidak valid
                 newTier = readline.question("Enter new membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member baru lagi
             } // Menutup perulangan validasi tingkat member
-            booking.membershipTier = newTier; // Menyimpan tingkat member baru ke data pemesanan
+            booking.membershipTier = newTier; // Menyimpan tingkat member baru ke data Booking
             changesMade = true; // Menandai bahwa sudah ada perubahan
         } else if (fieldChoice === '4') { // Jika User memilih 4 (ubah layanan spa)
             let newSpaAnswer: string = readline.question("Do you want to include spa service? (yes/no): ").trim().toLowerCase(); // Menanyakan apakah ingin spa, membuang spasi, dan mengubah ke huruf kecil
@@ -549,18 +549,18 @@ function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untu
         } // Menutup rangkaian if/else pilihan bagian yang diubah
 
         // Recalculate right after each change so the menu always shows the current price
-        booking.totalPrice = calculateTotalPrice( // Menghitung ulang total harga dan menyimpannya ke data pemesanan
+        booking.totalPrice = calculateTotalPrice( // Menghitung ulang total harga dan menyimpannya ke data Booking
             booking.roomType, // Argumen 1: tipe kamar saat ini
             booking.nights, // Argumen 2: jumlah malam saat ini
             booking.spaSelected, // Argumen 3: pilihan spa saat ini
             booking.membershipTier // Argumen 4: tingkat member saat ini
         ); // Menutup pemanggilan calculateTotalPrice
 
-        console.log("\nBooking updated successfully"); // Beri tahu bahwa pemesanan berhasil diperbarui
+        console.log("\nBooking updated successfully"); // Beri tahu bahwa Booking berhasil diperbarui
     } // Menutup perulangan while menu ubah
 
     if (changesMade) { // Memeriksa apakah ada perubahan yang dilakukan
-        console.log("\nFinal booking:"); // Print judul data pemesanan akhir
+        console.log("\nFinal booking:"); // Print judul data Booking akhir
         printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk akhir setelah semua perubahan
     } else { // Dijalankan jika tidak ada perubahan sama sekali
         console.log("No changes were made."); // Beri tahu bahwa tidak ada perubahan
@@ -568,8 +568,8 @@ function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untu
     readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
 } // Menutup fungsi updateBooking
 
-function cancelBooking(): void { // Fungsi untuk membatalkan (menghapus) pemesanan
-    if (bookings.length === 0) { // Memeriksa apakah belum ada pemesanan sama sekali
+function cancelBooking(): void { // Fungsi untuk membatalkan (menghapus) Booking
+    if (bookings.length === 0) { // Memeriksa apakah belum ada Booking sama sekali
         console.log("\nNo bookings available."); // Beri tahu bahwa belum ada Booking
         readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
         return; // Keluar dari fungsi dan kembali ke menu
@@ -604,7 +604,105 @@ function cancelBooking(): void { // Fungsi untuk membatalkan (menghapus) pemesan
     readline.question("Press Enter to continue..."); // Menunggu User ketik Enter, lalu fungsi selesai
 } // Menutup fungsi cancelBooking
 
-function findBooking(): void { console.log("Find Booking: not built yet."); } // Fungsi pencarian Booking; saat ini hanya mencetak pesan bahwa fitur belum dibuat
+function findBooking(): void { if (bookings.length === 0) { // Fungsi untuk mencari Booking
+        console.log("\nNo bookings available."); // Beri tahu bahwa belum ada Booking
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari fungsi dan kembali ke menu
+    } // Menutup blok pemeriksaan array kosong
+
+    console.log("\nSearch by:"); // Menampilkan opsi pencarian
+    console.log("1. Guest name only"); // Opsi 1: cari berdasarkan nama tamu saja
+    console.log("2. Filter only"); // Opsi 2: cari berdasarkan filter saja
+    console.log("3. Guest name and filter"); // Opsi 3: cari berdasarkan nama tamu dan filter
+    let mode: string = readline.question("Choose a search mode (1-3): ").trim(); // Tanya mode pencarian dan membuang spasi di awal/akhir
+
+    while (mode !== '1' && mode !== '2' && mode !== '3') { // Mengulang selama mode bukan 1, 2, atau 3
+        console.log("Invalid Choice."); // Beri tahu bahwa pilihan tidak valid
+        mode = readline.question("Choose a search mode (1-3): ").trim(); // Tanya mode pencarian lagi
+    } // Menutup perulangan validasi mode
+
+    let keyword: string = ""; // Variabel string kosong untuk menyimpan kata kunci pencarian nama tamu
+    let DefaultFilter: (b: Booking) => boolean = () => true;   // Variabel fungsi filter default yang selalu mengembalikan true (tidak memfilter apa pun)
+
+    if (mode === '1' || mode === '3') { // Jika mode adalah 1 (nama tamu) atau 3 (nama tamu + filter)
+        keyword = readline.question("\nEnter guest name keyword: ").trim().toLowerCase(); // Tanya kata kunci nama tamu, membuang spasi, dan mengubah ke huruf kecil
+        while (keyword === "") { // Memeriksa apakah kata kunci kosong
+            console.log("Keyword must not be empty."); // Beri tahu bahwa kata kunci tidak boleh kosong
+            keyword = readline.question("\nEnter guest name keyword: ").trim().toLowerCase(); // Tanya kata kunci nama tamu, membuang spasi, dan mengubah ke huruf kecil
+        } // Menutup blok pemeriksaan kata kunci kosong
+    } //
+
+    if (mode === '2' || mode === '3') { // Jika mode adalah 2 (filter) atau 3 (nama tamu + filter)
+        console.log("\nFilter by:"); // Menampilkan opsi filter
+        console.log("1. Room Type"); // Opsi 1: filter berdasarkan tipe kamar
+        console.log("2. Membership Tier"); // Opsi 2: filter berdasarkan tingkat member
+        console.log("3. Total Price Range"); // Opsi 3: filter berdasarkan rentang harga total
+        let filterChoice: string = readline.question("Choose a filter (1-3): ").trim(); // Tanya pilihan filter dan membuang spasi di awal/akhir
+        while (filterChoice !== '1' && filterChoice !== '2' && filterChoice !== '3') { // Mengulang selama pilihan filter bukan 1, 2, atau 3
+            console.log("Invalid filter option."); // Beri tahu bahwa pilihan filter tidak valid
+            filterChoice = readline.question("Choose a filter (1-3): ").trim(); // Tanya pilihan filter lagi
+        } // Menutup perulangan validasi pilihan filter
+
+        switch (filterChoice) { // Memilih case berdasarkan pilihan filter
+            case '1': { // Dijalankan jika filter adalah 1 (tipe kamar)
+                let roomType: string = readline.question("Enter room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar, membuang spasi, dan mengubah ke huruf kecil
+                while (roomType !== 'standard' && roomType !== 'deluxe' && roomType !== 'suite') { // Memeriksa apakah tipe kamar valid
+                    console.log("Invalid room type."); // Beri tahu bahwa tipe kamar tidak valid
+                    roomType= readline.question("Enter room type (Standard/Deluxe/Suite): ").trim().toLowerCase(); // Tanya tipe kamar, membuang spasi, dan mengubah ke huruf kecil
+                } // Menutup blok pemeriksaan tipe kamar valid
+                DefaultFilter = (b: Booking) => b.roomType === roomType; // Menetapkan fungsi filter untuk memeriksa apakah tipe kamar sama dengan input
+                break; // Keluar dari switch filterChoice
+            } // Menutup blok case '1'
+            case '2': { // Dijalankan jika filter adalah 2 (tingkat member)
+                let tier: string = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member, membuang spasi, dan mengubah ke huruf kecil
+                while (tier !== 'silver' && tier !== 'gold' && tier !== 'platinum') { // Memeriksa apakah tingkat member valid
+                    console.log("Invalid membership tier."); // Beri tahu bahwa tingkat member tidak valid
+                    tier = readline.question("Enter membership tier (Silver/Gold/Platinum): ").trim().toLowerCase(); // Tanya tingkat member, membuang spasi, dan mengubah ke huruf kecil
+                } // Menutup blok pemeriksaan tingkat member valid
+                DefaultFilter = (b: Booking) => b.membershipTier === tier; // Menetapkan fungsi filter untuk memeriksa apakah tingkat member sama dengan input
+                break; // Keluar dari switch filterChoice
+            }
+            case '3': { // Dijalankan jika filter adalah 3 (rentang harga total)
+                const minPrice: number = Number(readline.question("Enter minimum total price: ").trim()); // Tanya harga minimum, membuang spasi, dan mengubah ke angka
+                const maxPrice: number = Number(readline.question("Enter maximum total price: ").trim()); // Tanya harga maksimum, membuang spasi, dan mengubah ke angka
+                if (isNaN(minPrice) || isNaN(maxPrice) || minPrice < 0 || maxPrice < minPrice) { // Memeriksa apakah harga minimum/maksimum valid
+                    console.log("Invalid price range."); // Beri tahu bahwa rentang harga tidak valid
+                    readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                    return; // Keluar dari fungsi dan kembali ke menu
+                } // Menutup blok pemeriksaan rentang harga valid
+                DefaultFilter = (b: Booking) => b.totalPrice >= minPrice && b.totalPrice <= maxPrice; // Menetapkan fungsi filter untuk memeriksa apakah harga total berada dalam rentang yang diberikan
+                break; // Keluar dari switch filterChoice
+            }
+            default: // Dijalankan jika pilihan filter bukan 1, 2, atau 3
+                console.log("Invalid filter option."); // Beri tahu bahwa pilihan filter tidak valid
+                readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+                return; // Keluar dari fungsi dan kembali ke menu
+        }
+    }
+
+    const results: Booking[] = bookings.filter((b) => b.guestName.toLowerCase().includes(keyword) && DefaultFilter(b)); // Menggunakan filter untuk mencari Booking yang sesuai dengan kata kunci nama tamu dan fungsi filter yang ditentukan
+
+    if (results.length === 0) { // Memeriksa apakah tidak ada hasil pencarian
+        console.log("\nNo results found."); // Beri tahu bahwa tidak ada hasil yang ditemukan
+    } else { // Dijalankan jika ada hasil pencarian 
+        console.log("\nFound " + results.length + " booking(s):"); // Print jumlah hasil pencarian
+        console.log("ID".padEnd(6) + "Guest".padEnd(20) + "Room".padEnd(11) + "Nights".padEnd(8) + "Spa".padEnd(6) + "Tier".padEnd(11) + "Total"); // Print baris judul kolom dengan lebar tetap memakai padEnd
+        console.log("-".repeat(75)); // Print garis pemisah sepanjang 75 karakter
+        results.forEach((b) => { // Perulangan untuk setiap Booking yang ditemukan
+            console.log( // Print satu baris data Booking 
+                String(b.id).padEnd(6) + // Kolom ID: diubah ke string lalu diratakan kiri selebar 6 karakter
+                b.guestName.slice(0, 18).padEnd(20) + // Kolom nama: dipotong maksimal 18 karakter lalu diratakan selebar 20 karakter
+                b.roomType.padEnd(11) + // Kolom tipe kamar selebar 11 karakter
+                String(b.nights).padEnd(8) + // Kolom jumlah malam selebar 8 karakter
+                (b.spaSelected ? "Yes" : "No").padEnd(6) + // Kolom spa: "Yes" atau "No" selebar 6 karakter
+                b.membershipTier.padEnd(11) + // Kolom tingkat member selebar 11 karakter
+                "Rp" + b.totalPrice.toLocaleString("id-ID") // Kolom total: awalan "Rp" dan angka dengan format Indonesia (pemisah titik)
+            ); // Menutup pemanggilan console.log
+        }); // Menutup perulangan forEach 
+    } // Menutup if/else hasil pencarian
+
+    readline.question("Press Enter to continue..."); // Menunggu User ketik Enter, lalu fungsi selesai
+} // Menutup fungsi findBooking
 
 let run: boolean = true; // Penanda perulangan program utama; selama true menu terus ditampilkan
 
