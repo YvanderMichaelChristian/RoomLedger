@@ -53,7 +53,7 @@ node dist/RoomLedger.js
       <td>christianmichael017@gmail.com</td>
       <td>Make Repository, Readme, Upload Initial Essential Project Files, Main Menu (Looping), Create Feature & Functions
 </td>
-      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/1</td>
+      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/1, https://github.com/YvanderMichaelChristian/RoomLedger/pull/2, https://github.com/YvanderMichaelChristian/RoomLedger/pull/3, https://github.com/YvanderMichaelChristian/RoomLedger/pull/16</td>
     </tr>
     <tr>
       <td>2</td>
@@ -69,7 +69,7 @@ node dist/RoomLedger.js
       <td>263140700111043</td>
       <td>mhmdprabudewa@student.ub.ac.id</td>
       <td>Read Feature, Search Feature</td>
-      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/9</td>
+      <td>https://github.com/YvanderMichaelChristian/RoomLedger/pull/9, https://github.com/YvanderMichaelChristian/RoomLedger/pull/14</td>
     </tr>
   </tbody>
 </table>

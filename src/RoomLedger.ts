@@ -471,22 +471,55 @@ function updateBooking(): void {     if (bookings.length === 0) { // Fungsi untu
         return; // Keluar dari fungsi dan kembali ke menu
     } // Menutup blok pemeriksaan array kosong
 
-    const inputId: number = Number(readline.question("\nEnter Booking ID to update: ").trim()); // Tanya ID Booking yang ingin diubah lalu mengubahnya menjadi angka
-    let targetIndex: number = -1; // Variabel untuk menyimpan posisi (indeks) Booking di array; -1 berarti belum ditemukan
+    console.log("\n========== ALL HOTEL BILLS =========="); // Print judul daftar tagihan
 
-    for (let i = 0; i < bookings.length; i++) { // Perulangan untuk mencari Booking di seluruh array
-        const currentBooking: Booking = bookings[i]!; // Mengambil Booking ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
-        if (currentBooking.id === inputId) { // Memeriksa apakah ID Booking ini sama dengan ID yang dicari
-            targetIndex = i; // Menyimpan indeks Booking yang ditemukan
-            break; // Menghentikan perulangan karena Booking sudah ketemu
-        } // Menutup blok if pencocokan ID
+    let totalRevenue: number = 0; // Variabel untuk menjumlahkan total pendapatan, awalnya 0
+
+    console.log("ID".padEnd(6) + "Guest".padEnd(20) + "Room".padEnd(11) + "Nights".padEnd(8) + "Spa".padEnd(6) + "Tier".padEnd(11) + "Total"); // Print baris judul kolom dengan lebar tetap memakai padEnd
+    console.log("-".repeat(75)); // Print garis pemisah sepanjang 75 karakter
+
+    for (let i = 0; i < bookings.length; i++) { // Perulangan untuk setiap Booking di array bookings
+        const b: Booking = bookings[i]!; // Mengambil Booking ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
+        console.log( // Print satu baris data Booking
+            String(b.id).padEnd(6) + // Kolom ID: diubah ke string lalu diratakan kiri selebar 6 karakter
+            b.guestName.slice(0, 18).padEnd(20) + // Kolom nama: dipotong maksimal 18 karakter lalu diratakan selebar 20 karakter
+            b.roomType.padEnd(11) + // Kolom tipe kamar selebar 11 karakter
+            String(b.nights).padEnd(8) + // Kolom jumlah malam selebar 8 karakter
+            (b.spaSelected ? "Yes" : "No").padEnd(6) + // Kolom spa: "Yes" atau "No" selebar 6 karakter
+            b.membershipTier.padEnd(11) + // Kolom tingkat member selebar 11 karakter
+            "Rp" + b.totalPrice.toLocaleString("id-ID") // Kolom total: awalan "Rp" dan angka dengan format Indonesia (pemisah titik)
+        ); // Menutup pemanggilan console.log
+        totalRevenue += b.totalPrice; // Menambahkan total harga Booking ini ke total pendapatan
     } // Menutup perulangan for
 
-    if (targetIndex === -1) { // Memeriksa apakah Booking tidak ditemukan
-        console.log("Booking not found."); // Beri tahu bahwa Booking tidak ditemukan
-        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-        return; // Keluar dari fungsi dan kembali ke menu
-    } // Menutup blok pemeriksaan Booking tidak ditemukan
+    let targetIndex: number = -1; // Variabel untuk menyimpan posisi (indeks) Booking di array; -1 berarti belum ditemukan
+
+    while (targetIndex === -1) { // Terus meminta ID selama Booking belum ditemukan
+        const IDInput: string = readline.question("\nEnter Booking ID to update (or 0 to go back): ").trim();
+
+        if (IDInput === "0") { // Opsi keluar jika user batal mengubah
+            return; // Keluar dari fungsi updateBooking dan kembali ke menu utama
+        } // Menutup blok pemeriksaan opsi keluar
+
+        const inputId: number = Number(IDInput); // Mengubah input menjadi angka
+
+        if (!Number.isInteger(inputId) || inputId < 1) { // Validasi jika bukan angka bulat positif
+            console.log("Invalid ID. Please enter a valid Booking ID number."); // Beri tahu bahwa ID tidak valid
+            continue; // Ulangi loop dari awal
+        }
+
+        for (let i = 0; i < bookings.length; i++) { // Cari ID di dalam array
+            const currentBooking: Booking = bookings[i]!; // Mengambil Booking ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
+            if (currentBooking.id === inputId) { // Jika ID Booking sama dengan input, simpan indeksnya
+                targetIndex = i; // Menyimpan indeks Booking yang ditemukan
+                break; // Keluar dari loop for karena sudah ketemu
+            } // Menutup blok pemeriksaan ID sama
+        } // Menutup perulangan for untuk mencari ID
+
+        if (targetIndex === -1) { // Jika tidak ketemu, beri pesan dan ulangi loop 
+            console.log("Booking ID " + inputId + " not found. Please try again."); // Beri tahu bahwa ID Booking tidak ditemukan
+        } // Menutup blok pemeriksaan targetIndex
+    } // Menutup perulangan while untuk mencari ID Booking
 
     const booking: Booking = bookings[targetIndex]!; // Mengambil objek Booking yang akan diubah (referensi langsung ke data di array)
     let keepUpdating: boolean = true; // Penanda perulangan menu ubah; selama true menu akan terus ditampilkan
@@ -575,15 +608,49 @@ function cancelBooking(): void { // Fungsi untuk membatalkan (menghapus) Booking
         return; // Keluar dari fungsi dan kembali ke menu
     } // Menutup blok pemeriksaan array kosong
 
-    const inputId: number = Number(readline.question("\nEnter Booking ID to cancel: ").trim()); // Tanya ID lalu mengubahnya menjadi angka
+    console.log("\n========== ALL HOTEL BILLS =========="); // Print judul daftar tagihan
 
-    // Step 3: cari ID di dalam array
-    const targetIndex: number = bookings.findIndex((b) => b.id === inputId); // findIndex mengembalikan posisi data, atau -1 jika tidak ditemukan
-    if (targetIndex === -1) { // Memeriksa apakah Booking tidak ditemukan
-        console.log("Booking not found."); // Beri tahu bahwa Booking tidak ditemukan
-        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
-        return; // Keluar dari fungsi dan kembali ke menu
-    } // Menutup blok pemeriksaan Booking tidak ditemukan
+    let totalRevenue: number = 0; // Variabel untuk menjumlahkan total pendapatan, awalnya 0
+
+    console.log("ID".padEnd(6) + "Guest".padEnd(20) + "Room".padEnd(11) + "Nights".padEnd(8) + "Spa".padEnd(6) + "Tier".padEnd(11) + "Total"); // Print baris judul kolom dengan lebar tetap memakai padEnd
+    console.log("-".repeat(75)); // Print garis pemisah sepanjang 75 karakter
+
+    for (let i = 0; i < bookings.length; i++) { // Perulangan untuk setiap Booking di array bookings
+        const b: Booking = bookings[i]!; // Mengambil Booking ke-i (tanda ! menegaskan bahwa nilainya pasti ada)
+        console.log( // Print satu baris data Booking
+            String(b.id).padEnd(6) + // Kolom ID: diubah ke string lalu diratakan kiri selebar 6 karakter
+            b.guestName.slice(0, 18).padEnd(20) + // Kolom nama: dipotong maksimal 18 karakter lalu diratakan selebar 20 karakter
+            b.roomType.padEnd(11) + // Kolom tipe kamar selebar 11 karakter
+            String(b.nights).padEnd(8) + // Kolom jumlah malam selebar 8 karakter
+            (b.spaSelected ? "Yes" : "No").padEnd(6) + // Kolom spa: "Yes" atau "No" selebar 6 karakter
+            b.membershipTier.padEnd(11) + // Kolom tingkat member selebar 11 karakter
+            "Rp" + b.totalPrice.toLocaleString("id-ID") // Kolom total: awalan "Rp" dan angka dengan format Indonesia (pemisah titik)
+        ); // Menutup pemanggilan console.log
+        totalRevenue += b.totalPrice; // Menambahkan total harga Booking ini ke total pendapatan
+    } // Menutup perulangan for
+
+    let targetIndex: number = -1; // Menyimpan posisi Booking di array; -1 berarti belum ditemukan
+
+    while (targetIndex === -1) { // Terus meminta ID selama Booking belum ditemukan
+        const IDInput: string = readline.question("\nEnter Booking ID to cancel (or 0 to go back): ").trim();
+
+        if (IDInput === "0") { // Opsi keluar jika user batal membatalkan
+            return;
+        }
+
+        const inputId: number = Number(IDInput);
+
+        if (!Number.isInteger(inputId) || inputId < 1) { // Validasi jika bukan angka bulat positif
+            console.log("Invalid ID. Please enter a valid Booking ID number.");
+            continue; // Ulangi loop dari awal
+        }
+
+        targetIndex = bookings.findIndex((b) => b.id === inputId); // Cari posisi ID
+
+        if (targetIndex === -1) { // Jika tidak ketemu, beri pesan dan ulangi loop
+            console.log("Booking ID " + inputId + " not found. Please try again.");
+        }
+    }
 
     const booking: Booking = bookings[targetIndex]!; // Mengambil data Booking yang ditemukan
     printReceipt(booking.guestName, booking.roomType, booking.nights, booking.spaSelected, booking.membershipTier, booking.totalPrice); // Print struk Booking
