@@ -614,11 +614,12 @@ function findBooking(): void { if (bookings.length === 0) { // Fungsi untuk menc
     console.log("1. Guest name only"); // Opsi 1: cari berdasarkan nama tamu saja
     console.log("2. Filter only"); // Opsi 2: cari berdasarkan filter saja
     console.log("3. Guest name and filter"); // Opsi 3: cari berdasarkan nama tamu dan filter
-    let mode: string = readline.question("Choose a search mode (1-3): ").trim(); // Tanya mode pencarian dan membuang spasi di awal/akhir
+    console.log("4. Cancel Find"); // Opsi 4: keluar dari menu pencarian
+    let mode: string = readline.question("Choose a search mode (1-4): ").trim(); // Tanya mode pencarian dan membuang spasi di awal/akhir
 
-    while (mode !== '1' && mode !== '2' && mode !== '3') { // Mengulang selama mode bukan 1, 2, atau 3
+    while (mode !== '1' && mode !== '2' && mode !== '3' && mode !== '4') { // Mengulang selama mode bukan 1, 2, 3, atau 4
         console.log("Invalid Choice."); // Beri tahu bahwa pilihan tidak valid
-        mode = readline.question("Choose a search mode (1-3): ").trim(); // Tanya mode pencarian lagi
+        mode = readline.question("Choose a search mode (1-4): ").trim(); // Tanya mode pencarian lagi
     } // Menutup perulangan validasi mode
 
     let keyword: string = ""; // Variabel string kosong untuk menyimpan kata kunci pencarian nama tamu
@@ -631,6 +632,12 @@ function findBooking(): void { if (bookings.length === 0) { // Fungsi untuk menc
             keyword = readline.question("\nEnter guest name keyword: ").trim().toLowerCase(); // Tanya kata kunci nama tamu, membuang spasi, dan mengubah ke huruf kecil
         } // Menutup blok pemeriksaan kata kunci kosong
     } //
+
+    if (mode === '4') { // Jika mode adalah 4 (batal)
+        console.log("Find cancelled."); // Beri tahu bahwa pencarian dibatalkan
+        readline.question("Press Enter to continue..."); // Menunggu User ketik Enter
+        return; // Keluar dari fungsi dan kembali ke menu
+    } // Menutup blok pemeriksaan mode 4
 
     if (mode === '2' || mode === '3') { // Jika mode adalah 2 (filter) atau 3 (nama tamu + filter)
         console.log("\nFilter by:"); // Menampilkan opsi filter
